@@ -29,7 +29,18 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=215">
+<!-- December theme switch: marks the page before it is drawn, so the
+     Christmas touches in styles.css (under html[data-season]) never flash
+     on late. On for December only, by the visitor's own date. Preview with
+     ?season=christmas, or turn off with ?season=none. Same in every page. -->
+<script>
+  (function () {
+    var q = /[?&]season=(\w+)/.exec(location.search);
+    var s = q ? q[1] : (new Date().getMonth() === 11 ? "christmas" : "");
+    if (s === "christmas") document.documentElement.setAttribute("data-season", s);
+  })();
+</script>
+<link rel="stylesheet" href="styles.css?v=230">
 
 <!-- Breadcrumbs, so a search result can show Home > Our Partners -->
 <script type="application/ld+json">
@@ -319,6 +330,6 @@
   </div>
 </footer>
 
-<script src="script.js?v=215"></script>
+<script src="script.js?v=230"></script>
 </body>
 </html>

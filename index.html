@@ -37,7 +37,18 @@
      this HTML but can keep an old styles.css / script.js from cache, leaving
      new HTML running with an old script. Bump the number whenever either
      file changes (both tags, same number). -->
-<link rel="stylesheet" href="styles.css?v=215">
+<!-- December theme switch: marks the page before it is drawn, so the
+     Christmas touches in styles.css (under html[data-season]) never flash
+     on late. On for December only, by the visitor's own date. Preview with
+     ?season=christmas, or turn off with ?season=none. Same in every page. -->
+<script>
+  (function () {
+    var q = /[?&]season=(\w+)/.exec(location.search);
+    var s = q ? q[1] : (new Date().getMonth() === 11 ? "christmas" : "");
+    if (s === "christmas") document.documentElement.setAttribute("data-season", s);
+  })();
+</script>
+<link rel="stylesheet" href="styles.css?v=230">
 
 <!-- Local business structured data, so Google shows the right info -->
 <script type="application/ld+json">
@@ -345,6 +356,10 @@
           <dl class="hours">
             <div><dt>Wednesday &ndash; Sunday</dt><dd>10:00 am &ndash; 6:00 pm</dd></div>
             <div><dt>Monday &amp; Tuesday</dt><dd>Closed</dd></div>
+            <!-- December only: shown by the same switch as the Christmas
+                 theme (data-season-only, see the December section of
+                 styles.css), and hidden the rest of the year. -->
+            <div data-season-only="christmas"><dt>Christmas Day</dt><dd>Closed</dd></div>
           </dl>
         </div>
 
@@ -498,11 +513,22 @@
      opens, which is the right way round for something this optional. -->
 <dialog class="promo" data-promo="merry-little-finds-2026" data-promo-until="2026-12-25" aria-label="Merry Little Finds, 13 to 24 December"
         style="--promo-paper: #fdf5e9; --promo-edge: #f3e2c5;">
-  <img class="promo-banner" data-src="assets/events/merry-little-finds-banner.jpg"
-       width="1280" height="720"
-       alt="Pelican Row Estate and Market: Merry Little Finds, December 13 to 24. A little vintage charm. A little holiday magic. Special holiday prices in participating vendor booths. Explore our participating booths.">
+  <!-- The banner is a link too, to the same entry as the button, since
+       a picture this size gets clicked. tabindex="-1" keeps it out of the
+       keyboard's path: the button below is the same link, and two stops for
+       one destination is one too many. Screen readers still read the
+       banner's words and can follow it. data-promo-go counts it as closing
+       the popup, like the button. The button carries autofocus because a
+       dialog otherwise focuses the first focusable thing in it, and
+       tabindex="-1" still counts as focusable: without it the popup opened
+       with focus on the picture instead of the button. -->
+  <a class="promo-banner-link" href="events.html#merry-little-finds-2026-12-13" tabindex="-1" data-promo-go>
+    <img class="promo-banner" data-src="assets/events/merry-little-finds-banner.jpg"
+         width="1280" height="720"
+         alt="Pelican Row Estate and Market: Merry Little Finds, December 13 to 24. A little vintage charm. A little holiday magic. Special holiday prices in participating vendor booths. Explore our participating booths.">
+  </a>
   <div class="promo-actions">
-    <a class="btn btn-primary" href="events.html#merry-little-finds-2026-12-13" data-promo-go>See it on Events &amp; News</a>
+    <a class="btn btn-primary" href="events.html#merry-little-finds-2026-12-13" data-promo-go autofocus>See it on Events &amp; News</a>
     <button type="button" class="btn btn-ghost" data-promo-close>Close</button>
   </div>
 </dialog>
@@ -521,6 +547,6 @@
   <span class="promo-reopen-name">Merry Little Finds</span>
 </button>
 
-<script src="script.js?v=215"></script>
+<script src="script.js?v=230"></script>
 </body>
 </html>

@@ -1744,6 +1744,109 @@ and it needs a Louisiana attorney. See the notes at the top of
 
 ---
 
+## December theme
+
+The whole site wears a light Christmas dress for the month of December and
+takes it off on 1 January, with nothing to switch by hand.
+
+**How it switches.** A few lines in every page's `<head>`, before the
+stylesheet, check the visitor's own date and, in December, mark the page
+`<html data-season="christmas">`. Every December rule in `styles.css` (the
+"December" section at the end) hangs off that mark, so when it is absent
+the site is exactly as it is the rest of the year. Being in the `<head>`,
+the mark is set before anything is drawn, so the theme never flashes on
+after the page appears. December only, by decision: Christmas week runs to
+the 31st, which is when it should stop. With JavaScript off it never shows.
+
+- **Preview it any time:** add `?season=christmas` to a page's address.
+- **See the plain site in December:** `?season=none`.
+- The switch is copied into each page's `<head>`, like the header and
+  footer. A new page needs it too.
+
+**What it changes**, kept to small touches so the site's own look stays
+in charge (the flyers already bring their own red and green):
+
+- **A holly green (`#1d4a24`) and a gold (`#a68454`)** from the Merry Little
+  Finds banner, used for small labels and hairlines only. The uppercase
+  section labels ("The market", "Latest") go holly green, except where they
+  sit over a banner photo, which keep their light colour.
+- **A brick, gold and holly triple rule** along the foot of the sticky
+  header, in place of its hairline, and mirrored just above the footer.
+  Drawn over the header's edge, so the header is no taller.
+- **The wordmark's rule in gold, with a holly sprig** (two scalloped leaves,
+  three berries, an inline SVG) tucked under its right end, beside "Estate
+  & Market". Absolutely positioned, so it takes **no width**: the header has
+  no spare room just above the 920px menu breakpoint, and a wider wordmark
+  would squeeze the menu there. Checked at 921px: one row, nothing
+  overflowing, the wordmark still 167px.
+
+- **Light snowfall in the top picture of each page, and nowhere else**:
+  over the shop photo on the home page, and over the photo behind the
+  heading on the banner pages, **behind** the dark plate the heading sits
+  on, so it never crosses a word. Terms has a plain heading with no picture
+  and gets none.
+  - **The flakes are six-armed snowflakes** in fine white lines: small ones
+    at the back with one pair of side branches per arm (two pairs clogged
+    into a blob at that size), larger ones in front with two pairs.
+  - **Each flake tumbles the way it drifts.** Every flake is its own pair of
+    elements: `.snow-fall` falls straight down at a steady speed, and
+    `.snow-flake` inside it sways side to side **and turns in the same
+    animation**, run back and forth with ease-in-out. Because the sway and
+    the turn share one set of keyframes and one timing, a flake always
+    turns clockwise while drifting right and back while drifting left, the
+    way real snow tumbles. Checked by sampling one flake: x from -16px to
+    -1px while its angle went from -81 to -3 degrees, in step, as it fell
+    from 249px to 311px.
+  - **Every flake is different**: `script.js` (the "December snow" block)
+    builds them and gives each its own left position, size, opacity, fall
+    time, sway width, turn and sway time as custom properties, plus
+    negative start offsets so the picture is already snowing when it
+    appears. About a third are in front (12-17px, falling in 10-14s,
+    swaying 14-26px and turning 60-120 degrees); the rest at the back
+    (8-11px, 15-22s, 8-16px, 35-70 degrees). Roughly one flake per 15,000
+    square pixels of picture, between 8 and 30: about a dozen on the
+    desktop home photo, thirty across a full banner.
+  - **Spread evenly, not purely at random.** Pure random placement bunched
+    up with this few flakes (one load put 15 of a banner's 30 in its left
+    two-fifths). Now the width is cut into one strip per flake and each
+    lands somewhere random inside its own strip; their starting heights are
+    spread the same way through a shuffled list of slots; and the larger
+    front flakes go in every third strip. Checked over several loads: 6
+    flakes in every fifth of the banner's width each time, the front ones 2
+    per fifth, and 4 to 7 per fifth down the picture.
+  - Both motions are transforms. The fall distance is the picture's height
+    plus a margin, measured by the script and kept up to date with a
+    `ResizeObserver`.
+  - **The faint grey rim** that keeps white flakes visible on the shop's
+    white siding is drawn into each flake's shape, as a wider grey line
+    under the white one, rather than as a filter on every moving element.
+  - **Reduced motion gets no snow at all**: the script makes none, and the
+    stylesheet hides `.snow` as well. Still flakes would just look like dust.
+
+  The first version was a sheet of round dots falling as one repeating
+  pattern; it could not turn individual flakes, so it was rebuilt this way.
+  This replaced a string of twinkling Christmas lights hanging under the
+  header. Three twinkle rhythms were tried (a slow fade, a regular dip, a
+  random star-like glint) and none felt right, so the lights were removed,
+  along with the lower link offset they needed.
+
+**Deliberately not:** seasonal fonts, red or green backgrounds, anything on
+the buttons, and no movement other than the snow in the top pictures.
+
+Checked with the clock faked: off on 30 November, on 1, 25 and 31
+December, off on 1 January.
+
+**December-only content.** Anything marked `data-season-only="christmas"`
+shows only while the theme is on, by the same switch and with no script of
+its own: `html:not([data-season="christmas"]) [data-season-only="christmas"]`
+hides it the rest of the year. The rule hides when the mark is absent,
+rather than showing when present, so the element keeps its own display
+(the hours rows are flex). First use: **"Christmas Day · Closed"** as a
+third row in the home page's hours, with its label in holly green.
+
+No December photo of the shop for now; if one is taken, it can replace the
+home page photo the same way.
+
 ## Promotion popup (home page)
 
 A `<dialog class="promo" data-promo="…" data-promo-until="…">` at the foot
@@ -1775,6 +1878,12 @@ News** button and a **Close** button.
   remembered and it opens on every home-page visit. Rare, and better than
   never showing it to those people at all.
 - With JavaScript off it never opens.
+- **The banner is a link too**, to the same entry as the button, and closes
+  the popup the same way. It has `tabindex="-1"` so keyboard users get one
+  stop (the button) rather than two for the same place, and the button has
+  `autofocus`: a dialog focuses its first focusable element, and a
+  `tabindex="-1"` link counts, so without it the popup opened with focus on
+  the picture.
 - **A pill brings it back.** Once it has been closed, a small "New · Merry
   Little Finds" button (`[data-promo-reopen]`) sits in the bottom-right
   corner of the home page and reopens it. **It wears the promotion's
@@ -1795,8 +1904,9 @@ News** button and a **Close** button.
 **For the next promotion**: give `data-promo` a new name (so everyone sees
 it once, including people who closed the last one), change
 `data-promo-until`, the banner and its alt text, the `aria-label`, the
-strip's two colours on the `<dialog>`, the button's link if it should go
-somewhere else, and the pill's words and colours. To retire one early, delete
+strip's two colours on the `<dialog>`, the link on **both** the button and
+the banner (to the promotion's own entry on Events & News by its anchor,
+never to `#upcoming`), and the pill's words and colours. To retire one early, delete
 the `<dialog>`; an expired one can also just stay, since it never opens.
 Banners are 1280px wide (sharp at the popup's 640px on a 2x screen) in
 `assets/events/`.
@@ -2026,6 +2136,8 @@ cost of having no build step; see the note at the top of this file.
 ## Hours
 
 Wednesday – Sunday, 10:00 am – 6:00 pm. Closed Monday and Tuesday.
+**Closed Christmas Day**: that row is in the home page's hours list but only
+shows in December (see "December theme").
 
 These live in **two** places in `index.html` — the visible list in the Visit
 section, and the `openingHoursSpecification` block in the `<head>` (that one

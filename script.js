@@ -1254,6 +1254,98 @@
   window.addEventListener("load", openTarget);
   window.addEventListener("hashchange", openTarget);
 
+  /* ── December snow ───────────────────────────────────────
+     Falls in the top picture of each page while the December theme is on
+     (the <head> switch has marked <html data-season="christmas">). Each
+     flake is built here as its own pair of elements so it can turn by
+     itself; the motion itself is all CSS (see "Snow" in styles.css), and
+     this only scatters the flakes and gives each its own values.
+
+     Never for anyone who has asked for less motion. */
+  var snowOn = document.documentElement.getAttribute("data-season") === "christmas" &&
+    !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  if (snowOn) {
+    var rand = function (min, max) { return min + Math.random() * (max - min); };
+
+    Array.prototype.forEach.call(
+      document.querySelectorAll(".page-head-media, .hero-media"),
+      function (box) {
+        var snow = document.createElement("div");
+        snow.className = "snow";
+        snow.setAttribute("aria-hidden", "true");
+
+        /* Enough to read as a light flurry, never a storm: roughly one
+           flake per 15,000 square pixels, so about a dozen on the home
+           photo and thirty across a full-width banner. */
+        var area = box.clientWidth * box.clientHeight;
+        var count = Math.max(8, Math.min(30, Math.round(area / 15000)));
+
+        /* Spread evenly, but not in a grid. Purely random positions bunched
+           up with this few flakes: one load put 15 of a banner's 30 in its
+           left two-fifths and 3 in the fourth. So the width is cut into one
+           strip per flake and each flake lands somewhere random inside its
+           own strip; and the heights they start at are spread the same
+           way, by giving each flake its own slot in a shuffled list. */
+        var slots = [];
+        for (var k = 0; k < count; k++) slots.push(k);
+        for (var k2 = slots.length - 1; k2 > 0; k2--) {
+          var j = Math.floor(Math.random() * (k2 + 1));
+          var tmp = slots[k2]; slots[k2] = slots[j]; slots[j] = tmp;
+        }
+        /* The larger flakes in front go in every third strip, starting at a
+           random one, so they are spread along the width too. */
+        var frontOffset = Math.floor(Math.random() * 3);
+
+        for (var i = 0; i < count; i++) {
+          /* About a third in front: larger, detailed, faster, swaying and
+             turning more. The rest at the back: small, simple, slow. */
+          var front = i % 3 === frontOffset;
+          var fallDur = front ? rand(10, 14) : rand(15, 22);
+          var swayDur = front ? rand(2.4, 4) : rand(3, 5);
+
+          var fall = document.createElement("span");
+          fall.className = "snow-fall";
+          var left = (i + rand(0.15, 0.85)) / count * 100;
+          fall.style.setProperty("--left", left.toFixed(1) + "%");
+          fall.style.setProperty("--fall-dur", fallDur.toFixed(1) + "s");
+          /* Negative delays start each flake partway through its fall and
+             its sway, so the picture is already snowing when it appears.
+             How far through comes from the flake's shuffled slot, so the
+             starting heights are spread down the picture too. */
+          var phase = (slots[i] + rand(0.2, 0.8)) / count;
+          fall.style.setProperty("--fall-delay", (-phase * fallDur).toFixed(1) + "s");
+
+          var flake = document.createElement("span");
+          flake.className = "snow-flake" + (front ? " is-detailed" : "");
+          var size = front ? rand(12, 17) : rand(8, 11);
+          fall.style.setProperty("--size", size.toFixed(1) + "px");
+          flake.style.setProperty("--o", (front ? rand(0.9, 1) : rand(0.7, 0.85)).toFixed(2));
+          flake.style.setProperty("--sway", (front ? rand(14, 26) : rand(8, 16)).toFixed(0) + "px");
+          /* The turn goes with the sway: the same animation carries both,
+             so a flake turns the way it is drifting. */
+          flake.style.setProperty("--turn", (front ? rand(60, 120) : rand(35, 70)).toFixed(0) + "deg");
+          flake.style.setProperty("--sway-dur", swayDur.toFixed(1) + "s");
+          flake.style.setProperty("--sway-delay", (-rand(0, swayDur)).toFixed(1) + "s");
+
+          fall.appendChild(flake);
+          snow.appendChild(fall);
+        }
+
+        /* How far to fall: the picture's height, plus a margin so a flake
+           is fully out of sight before it starts again. Re-measured when
+           the picture changes size, e.g. turning a phone. */
+        var measure = function () {
+          snow.style.setProperty("--fall", (box.clientHeight + 24) + "px");
+        };
+        measure();
+        if (window.ResizeObserver) new ResizeObserver(measure).observe(box);
+        else window.addEventListener("resize", measure);
+
+        box.appendChild(snow);
+      });
+  }
+
   /* ── Mailto forms ────────────────────────────────────────
      Every form with data-mailto is handled here: the contact form
      on the home page and the booth inquiry form on Become a Vendor.

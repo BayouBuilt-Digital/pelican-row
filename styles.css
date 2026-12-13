@@ -1621,6 +1621,12 @@ main > :last-child {
   width: 100%;
   height: auto;
 }
+/* The banner's link: a block, so there is no inline gap under the picture,
+   and a slight lift on hover as the only sign it can be clicked, since the
+   button under it says the same thing in words. */
+.promo-banner-link { display: block; }
+.promo-banner-link .promo-banner { transition: filter .18s; }
+.promo-banner-link:hover .promo-banner { filter: brightness(1.03) saturate(1.05); }
 /* The buttons sit on a continuation of the banner rather than on a blank
    strip under it: the same paper as the banner's bottom margin where the
    two meet, shading towards the banner's darker parchment at the bottom
@@ -2780,3 +2786,184 @@ html[data-locked] body > *:not(.gate):not(noscript) { display: none !important; 
 /* The message is toggled through the hidden attribute, and this file sets
    no display on it — a display here would override [hidden] and leave the
    error on screen permanently. Same trap as .carousel-nav and .vendor. */
+
+/* ── December ─────────────────────────────────────────────
+   A light Christmas dress for the whole site, on automatically for the
+   month of December and off again on 1 January. A tiny script in every
+   page's <head> marks the page with html[data-season="christmas"] before
+   anything is drawn, so there is no flash of the plain site first, and
+   every rule here hangs off that mark. When the mark is not there, none of
+   this applies and the site is exactly as it is the rest of the year:
+   there is nothing to switch back.
+
+   Preview any time of year with ?season=christmas on a page's address, or
+   see the plain site in December with ?season=none.
+
+   Little touches, on purpose. The site's own look (parchment, ink, brick,
+   the old-style serif) is already near Christmas, and the flyers bring
+   their own red and green, so the season is said with a few accents rather
+   than a costume:
+     - a holly green and a gold, from the Merry Little Finds banner, used
+       for small labels and hairlines only, never for buttons or big areas;
+     - a red, gold and green triple rule under the header and above the
+       footer, after the ruled border of that banner;
+     - a holly sprig tucked under the right end of the wordmark's rule;
+     - the wordmark's rule itself in gold.
+   No snow, no animation, no seasonal fonts. */
+html[data-season="christmas"] {
+  --holly: #1d4a24;
+  --gold: #a68454;
+  /* Three 1px lines with a 1px gap between each: brick, gold, holly. */
+  --season-rule: linear-gradient(to bottom,
+    var(--brick) 0 1px, transparent 1px 2px,
+    var(--gold) 2px 3px, transparent 3px 4px,
+    var(--holly) 4px 5px);
+}
+
+/* The small uppercase labels over each section ("The market", "Latest")
+   go holly green. Not the ones laid over a banner photo, which keep the
+   light colour they need to be read on a picture. */
+html[data-season="christmas"] .eyebrow { color: var(--holly); }
+html[data-season="christmas"] .page-head-media .eyebrow { color: #f2d3bf; }
+
+/* The triple rule along the foot of the sticky header, in place of its
+   usual hairline. Drawn over the header's bottom edge rather than added
+   under it, so the header is no taller and nothing below it moves. */
+html[data-season="christmas"] .site-header { border-bottom-color: transparent; }
+html[data-season="christmas"] .site-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 5px;
+  background: var(--season-rule);
+  pointer-events: none;
+}
+
+/* And the same rule, mirrored, just above the footer: the season starts
+   and ends every page. On the page's paper rather than the dark footer,
+   where green and brick would disappear. */
+html[data-season="christmas"] .site-footer { position: relative; }
+html[data-season="christmas"] .site-footer::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -9px;
+  height: 5px;
+  background: var(--season-rule);
+  transform: scaleY(-1);
+  pointer-events: none;
+}
+
+/* The wordmark: its rule in gold, and a sprig of holly (two leaves, three
+   berries) tucked under the rule's right end, in the empty space beside
+   "Estate & Market". Absolutely placed on the rule, so it takes no room:
+   the header has no spare width at all just above the menu breakpoint
+   (see the note on the 920px media query), and a sprig that widened the
+   wordmark would squeeze the menu there. Header only; the footer's
+   wordmark stays plain. */
+html[data-season="christmas"] .site-header .wordmark-rule {
+  position: relative;
+  background: var(--gold);
+  opacity: .9;
+}
+html[data-season="christmas"] .site-header .wordmark-rule::after {
+  content: "";
+  position: absolute;
+  right: -7px;
+  top: 1px;
+  width: 32px;
+  height: 16px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 18'%3E%3Cg fill='%232f5a2c'%3E%3Cpath transform='translate(18 6.5) rotate(152)' d='M0 0Q2-2.6 4.5-3.8Q5-2 7-2.4Q7.6-3.8 8.8-4Q9.4-2.2 11.2-2.3Q11.9-3.2 13-3.1Q13.6-1.6 16 0Q13.6 1.6 13 3.1Q11.9 3.2 11.2 2.3Q9.4 2.2 8.8 4Q7.6 3.8 7 2.4Q5 2 4.5 3.8Q2 2.6 0 0Z'/%3E%3Cpath transform='translate(18 6.5) rotate(28)' d='M0 0Q2-2.6 4.5-3.8Q5-2 7-2.4Q7.6-3.8 8.8-4Q9.4-2.2 11.2-2.3Q11.9-3.2 13-3.1Q13.6-1.6 16 0Q13.6 1.6 13 3.1Q11.9 3.2 11.2 2.3Q9.4 2.2 8.8 4Q7.6 3.8 7 2.4Q5 2 4.5 3.8Q2 2.6 0 0Z'/%3E%3C/g%3E%3Cg fill='%23a3121a'%3E%3Ccircle cx='15.7' cy='6.2' r='2.3'/%3E%3Ccircle cx='20.3' cy='6.2' r='2.3'/%3E%3Ccircle cx='18' cy='3' r='2.3'/%3E%3C/g%3E%3Cg fill='%23fff' opacity='.45'%3E%3Ccircle cx='15' cy='5.5' r='.7'/%3E%3Ccircle cx='19.6' cy='5.5' r='.7'/%3E%3Ccircle cx='17.3' cy='2.3' r='.7'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain;
+  pointer-events: none;
+}
+
+/* December-only content. Anything marked data-season-only="christmas" is
+   hidden unless the page carries the December mark, so it comes and goes
+   with the theme and needs no script of its own: first use is the
+   "Christmas Day: Closed" line in the home page's hours.
+
+   Written as "hide when the mark is ABSENT" rather than "show when it is
+   present", so the element keeps whatever display its own rules give it
+   (the hours rows are flex) instead of this file having to restate it. The
+   :not([...]) makes the selector outrank `.hours > div`, which would
+   otherwise put the row back on screen all year. */
+html:not([data-season="christmas"]) [data-season-only="christmas"] { display: none; }
+
+/* The holiday line's label in holly green, so it reads as the season's
+   addition to the usual hours rather than as part of them. */
+html[data-season="christmas"] .hours [data-season-only] dt { color: var(--holly); }
+
+
+/* Snow, falling in the top picture of each page and nowhere else: over
+   the shop photo on the home page, and over the photo behind the heading
+   on the banner pages, BEHIND the dark plate the heading sits on, so it
+   never crosses a word. The plain-headed Terms page has no picture and
+   gets none.
+
+   Each flake is its own pair of elements, made by script.js (December
+   only, and never with reduced motion), so that each can turn by itself:
+     .snow-fall   falls straight down at a steady speed (linear);
+     .snow-flake  inside it, sways side to side AND turns, both in one
+                  ease-in-out animation that runs back and forth. Because
+                  the sway and the turn share the same keyframes and
+                  timing, a flake always turns the way it is travelling:
+                  clockwise as it drifts right, back as it drifts left,
+                  the way a real one tumbles.
+   Every value (left position, size, opacity, fall time, sway width, turn,
+   sway time, and starting offsets so the picture is already snowing when
+   the page opens) is set per flake by script.js as custom properties.
+   Both motions are transforms, which the browser hands to the graphics
+   card. Small, simpler flakes at the back fall slowly; larger, detailed
+   ones in front fall faster and sway wider, for depth.
+
+   The faint grey rim that keeps white flakes visible on the white siding
+   is drawn into the flake shape itself, as a wider grey line under the
+   white one, rather than added with a filter on every moving element. */
+.snow {
+  position: absolute;
+  inset: 0;
+  z-index: 1;                     /* over the photo, under the plate */
+  overflow: hidden;
+  pointer-events: none;
+}
+.snow-fall {
+  position: absolute;
+  top: 0;
+  left: var(--left);
+  will-change: transform;
+  animation: snow-fall var(--fall-dur) linear var(--fall-delay) infinite;
+}
+.snow-flake {
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  opacity: var(--o);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-11 -11 22 22'%3E%3Cg stroke='rgba(40,48,58,.4)' stroke-width='3.8' stroke-linecap='round' fill='none'%3E%3Cpath transform='rotate(0)' d='M0 0V-9M0-5.2l-2.3-2M0-5.2l2.3-2'/%3E%3Cpath transform='rotate(60)' d='M0 0V-9M0-5.2l-2.3-2M0-5.2l2.3-2'/%3E%3Cpath transform='rotate(120)' d='M0 0V-9M0-5.2l-2.3-2M0-5.2l2.3-2'/%3E%3Cpath transform='rotate(180)' d='M0 0V-9M0-5.2l-2.3-2M0-5.2l2.3-2'/%3E%3Cpath transform='rotate(240)' d='M0 0V-9M0-5.2l-2.3-2M0-5.2l2.3-2'/%3E%3Cpath transform='rotate(300)' d='M0 0V-9M0-5.2l-2.3-2M0-5.2l2.3-2'/%3E%3C/g%3E%3Cg stroke='%23fff' stroke-width='2.2' stroke-linecap='round' fill='none'%3E%3Cpath transform='rotate(0)' d='M0 0V-9M0-5.2l-2.3-2M0-5.2l2.3-2'/%3E%3Cpath transform='rotate(60)' d='M0 0V-9M0-5.2l-2.3-2M0-5.2l2.3-2'/%3E%3Cpath transform='rotate(120)' d='M0 0V-9M0-5.2l-2.3-2M0-5.2l2.3-2'/%3E%3Cpath transform='rotate(180)' d='M0 0V-9M0-5.2l-2.3-2M0-5.2l2.3-2'/%3E%3Cpath transform='rotate(240)' d='M0 0V-9M0-5.2l-2.3-2M0-5.2l2.3-2'/%3E%3Cpath transform='rotate(300)' d='M0 0V-9M0-5.2l-2.3-2M0-5.2l2.3-2'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  will-change: transform;
+  animation: snow-sway var(--sway-dur) ease-in-out var(--sway-delay) infinite alternate;
+}
+.snow-flake.is-detailed {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-11 -11 22 22'%3E%3Cg stroke='rgba(40,48,58,.4)' stroke-width='3.4' stroke-linecap='round' fill='none'%3E%3Cpath transform='rotate(0)' d='M0 0V-9M0-3.6l-2.4-2M0-3.6l2.4-2M0-6.4l-1.7-1.5M0-6.4l1.7-1.5'/%3E%3Cpath transform='rotate(60)' d='M0 0V-9M0-3.6l-2.4-2M0-3.6l2.4-2M0-6.4l-1.7-1.5M0-6.4l1.7-1.5'/%3E%3Cpath transform='rotate(120)' d='M0 0V-9M0-3.6l-2.4-2M0-3.6l2.4-2M0-6.4l-1.7-1.5M0-6.4l1.7-1.5'/%3E%3Cpath transform='rotate(180)' d='M0 0V-9M0-3.6l-2.4-2M0-3.6l2.4-2M0-6.4l-1.7-1.5M0-6.4l1.7-1.5'/%3E%3Cpath transform='rotate(240)' d='M0 0V-9M0-3.6l-2.4-2M0-3.6l2.4-2M0-6.4l-1.7-1.5M0-6.4l1.7-1.5'/%3E%3Cpath transform='rotate(300)' d='M0 0V-9M0-3.6l-2.4-2M0-3.6l2.4-2M0-6.4l-1.7-1.5M0-6.4l1.7-1.5'/%3E%3C/g%3E%3Cg stroke='%23fff' stroke-width='1.9' stroke-linecap='round' fill='none'%3E%3Cpath transform='rotate(0)' d='M0 0V-9M0-3.6l-2.4-2M0-3.6l2.4-2M0-6.4l-1.7-1.5M0-6.4l1.7-1.5'/%3E%3Cpath transform='rotate(60)' d='M0 0V-9M0-3.6l-2.4-2M0-3.6l2.4-2M0-6.4l-1.7-1.5M0-6.4l1.7-1.5'/%3E%3Cpath transform='rotate(120)' d='M0 0V-9M0-3.6l-2.4-2M0-3.6l2.4-2M0-6.4l-1.7-1.5M0-6.4l1.7-1.5'/%3E%3Cpath transform='rotate(180)' d='M0 0V-9M0-3.6l-2.4-2M0-3.6l2.4-2M0-6.4l-1.7-1.5M0-6.4l1.7-1.5'/%3E%3Cpath transform='rotate(240)' d='M0 0V-9M0-3.6l-2.4-2M0-3.6l2.4-2M0-6.4l-1.7-1.5M0-6.4l1.7-1.5'/%3E%3Cpath transform='rotate(300)' d='M0 0V-9M0-3.6l-2.4-2M0-3.6l2.4-2M0-6.4l-1.7-1.5M0-6.4l1.7-1.5'/%3E%3C/g%3E%3C/svg%3E");
+}
+/* From just above the picture to just below it. --fall is the picture's
+   height plus a margin, measured by script.js and kept up to date when the
+   picture changes size. */
+@keyframes snow-fall {
+  from { transform: translateY(calc(-1 * var(--size) - 10px)); }
+  to   { transform: translateY(var(--fall)); }
+}
+@keyframes snow-sway {
+  from { transform: translateX(calc(-1 * var(--sway))) rotate(calc(-1 * var(--turn))); }
+  to   { transform: translateX(var(--sway)) rotate(var(--turn)); }
+}
+/* The heading plate sits above the snow. */
+html[data-season="christmas"] .page-head-media .page-head-inner { z-index: 2; }
+
+/* script.js already declines to make any snow with reduced motion; this
+   is the belt to that pair of braces. */
+@media (prefers-reduced-motion: reduce) {
+  .snow { display: none; }
+}
