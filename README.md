@@ -360,6 +360,60 @@ on the calendar" reads like a dead page; underneath two real sales it reads
 as a page between events. **When a sale ends it moves down into the past list
 rather than being deleted** — and it moves itself.
 
+### Every entry can be linked to directly
+
+Each event and news `<li>` carries an `id`, so a link can go straight to it:
+`events.html#art-walk-2026-12-19`. Link to the entry, **not** to
+`#upcoming`. The current list re-sorts every day and entries move to the
+past list when they finish, so "the top of upcoming" is a different entry
+from one day to the next: on 19 December 2026 it was the Art Walk, and a
+popup about Merry Little Finds that pointed at `#upcoming` would have
+landed on the wrong thing. The Merry Little Finds popup on the home page
+links to `#merry-little-finds-2026-12-13`.
+
+- **The id is the title in lower case with dashes, then the entry's first
+  date** (its posting date for news). The date keeps two entries with the
+  same title apart: there are two "Pelican Row Warehouse Sale" entries,
+  `…-2026-10-10` and `…-2026-10-24`.
+- **Give every new entry one, and never change an id once it has been
+  shared**, or the old links stop finding it. Rewording the title later is
+  fine; leave the id as it was.
+- **The link follows the entry wherever it has moved.** A link to a sale
+  that has finished still lands on it, in the past list.
+- **`script.js` re-aims the jump** after it has sorted the list and again
+  on page load, because the browser's own jump can happen before the
+  re-sort and before the flyers above have loaded. It shares the code that
+  opens `#send-your-links` on the vendors page. The sticky header is
+  already allowed for by `scroll-padding-top`, so the entry lands just
+  under it (88px down on a desktop).
+- **The linked entry gets a brief brick wash that fades out** (`:target`),
+  so the eye finds it among the others. None with reduced motion.
+
+Checked: each anchor lands on its own entry 88px down; the October 24
+warehouse sale link finds that one in the past list, not the October 10
+one; with the date faked to 19 December, when the Art Walk is at the top,
+the Merry Little Finds link still lands on Merry Little Finds; and the
+popup's button arrives there too.
+
+Anchors as of December 2026:
+
+| Entry | Anchor |
+| --- | --- |
+| One-day pop-up | `#one-day-pop-up-2026-10-15` |
+| Pelican Row Warehouse Sale (Oct 24–25) | `#pelican-row-warehouse-sale-2026-10-24` |
+| Community Yard Sale | `#community-yard-sale-2026-11-14` |
+| Closed for Thanksgiving | `#closed-for-thanksgiving-2026-11-26` |
+| Open for Cyber Monday | `#open-for-cyber-monday-2026-11-30` |
+| Warehouse Sale: bring your own box | `#warehouse-sale-bring-your-own-box-2026-12-05` |
+| Merry Little Finds | `#merry-little-finds-2026-12-13` |
+| Art Walk | `#art-walk-2026-12-19` |
+| Outdoor Community Garage Sale | `#outdoor-community-garage-sale-2027-03-20` |
+| Gift cards are here (news) | `#gift-cards-are-here-2026-10-13` |
+| Pelican Row Warehouse Sale (Oct 10–11) | `#pelican-row-warehouse-sale-2026-10-10` |
+| Warehouse Sale: one more night | `#warehouse-sale-one-more-night-2026-09-27` |
+| Warehouse Sale sneak peek | `#warehouse-sale-sneak-peek-2026-09-25` |
+| We're now a Trust Acadiana member (news) | `#were-now-a-trust-acadiana-member-2026-09-25` |
+
 ### A listing with more than one flyer becomes a carousel
 
 Two flyers side by side in half a column are two small flyers; stacked, they
@@ -626,31 +680,45 @@ saying nothing is booked, matching the vendor search's no-results note. With
 JavaScript off nothing moves and nothing empties — the page shows a stale
 entry rather than a broken one, and it can still be moved by hand.
 
-**Current events are sorted soonest first by the script**, so a sale three
-weeks out can never sit above one this Saturday, whatever order the markup
-is in. A visitor who reads only the top entry has read the next thing they
-can turn up to. This is the only list that is sorted:
-**Previously** runs newest first, and the News column is left as written.
+**Current events are sorted by the script**, whatever order the markup is
+in, so a visitor who reads only the top entry has read the thing they are
+most likely to miss. This is the only list that is sorted: **Previously**
+runs newest first, and the News column is left as written. Two groups:
 
-- Keyed on each entry's **first** `<time>` in its date line, so a weekend
-  sale on its Sunday stays above a one-day event that same Sunday.
-- **Undated entries go to the top**: with no date, an event is happening
-  now, which is sooner than anything dated.
+1. **Under way** (today is on or after the entry's first date) come first,
+   and among them **whichever ends soonest leads**. This is the overlap
+   rule. Merry Little Finds (13–24 December) and the Art Walk (19 December)
+   are both under way on the 19th; the Art Walk ends that day, so it goes on
+   top for its one day, and from the 20th it is in the past list and the
+   promotion is back on top.
+2. **Not started** come after, soonest start first, so a sale this Saturday
+   is above one three weeks out.
+
+- An **undated** entry counts as under way with no end, so it sits after
+  the dated ones in group 1: a standing notice never pushes a one-day event
+  down on its day. (It used to go to the very top.)
 - Ties keep the markup order.
 - **It runs before expiry, not after.** Expiry sends finished entries to
-  the head of the past list one at a time, so it has to meet them soonest
-  first for the most recent to end up on top. Sorting first makes the past
-  list come out newest first even when the markup is out of order.
+  the head of the past list one at a time, so it has to meet them in order
+  of ending for the most recent to end up on top. Sorting first makes the
+  past list come out newest first even when the markup is out of order.
+- A promotion running for weeks was tried in News, and then in an "On now"
+  panel above the columns, before settling on this. The panel added a lot
+  of page for what is, on a phone, the same stacked list; this rule fixes
+  the order without changing the layout.
 
 Still author the list nearest first: with JavaScript off, the markup order
 is what people see. Checked against the real script with the clock stubbed:
 
-| Scenario | Current, top to bottom |
+| Date | Current, top to bottom |
 | --- | --- |
-| Oct 1, markup reversed | pop-up (Oct 15), Warehouse (Oct 24), Yard Sale (Nov 14), BYOB (Dec 5) |
-| Nov 23, a Dec 20 event typed at the very top, plus an undated one | undated, BYOB (Dec 5), Dec 20 |
-| Dec 6, BYOB weekend under way, plus a Dec 6 one-day event | BYOB (began Dec 5), the Dec 6 event |
-| Dec 1, markup reversed: the **past** list | Yard Sale, Warehouse Oct 24, pop-up, ... newest first |
+| Dec 12 | Merry Little Finds, Art Walk, Garage Sale |
+| Dec 13–18 | Merry Little Finds (under way), Art Walk, Garage Sale |
+| **Dec 19** | **Art Walk** (ends today), Merry Little Finds (ends the 24th), Garage Sale |
+| Dec 19, markup reversed | the same |
+| Dec 20–24 | Merry Little Finds, Garage Sale |
+| Dec 25 | Garage Sale |
+| Dec 25, the **past** list, markup reversed | Merry Little Finds, Art Walk, BYOB sale, Cyber Monday: newest first |
 
 **One flyer sits beside the text; a pair sits under it.** `.event-media` puts
 the image in a 260px column on the right, which is right for a single flyer.
@@ -1675,6 +1743,63 @@ and it needs a Louisiana attorney. See the notes at the top of
 `return-policy.html`.
 
 ---
+
+## Promotion popup (home page)
+
+A `<dialog class="promo" data-promo="…" data-promo-until="…">` at the foot
+of `index.html` opens over the home page on load. First used for Merry
+Little Finds, 13–24 December 2026: its banner, a **See it on Events &
+News** button and a **Close** button.
+
+- **Shows until closed, then never again on that browser.** Reloading
+  before closing brings it back. Any way out counts as closed: the Close
+  button, Escape, a click on the dimmed page around it, or the Events &
+  News button (they have gone to look, so it should not greet them on the
+  way back). Remembered in `localStorage` under `promo-closed:<data-promo>`.
+- **Stops by itself on `data-promo-until`**, the day after the promotion
+  ends, compared as a UTC calendar day like event expiry. Checked: open on
+  a faked 24 December, closed on the 25th for a visitor who never closed it.
+- **The banner is `data-src`, not `src`**, and is only fetched when the
+  popup opens, so returning visitors who closed it never download it.
+- **The button strip carries the banner on** instead of being a blank
+  band under it. Two custom properties on the `<dialog>`: `--promo-paper`
+  is the banner's own bottom margin (`#fdf5e9` for Merry Little Finds), so
+  there is no seam where the picture stops, and `--promo-edge` (`#f3e2c5`)
+  is its darker parchment towards the edges, shaded in with a radial
+  gradient the way the printed card is lighter in the middle. Without them
+  the strip is plain site card paper.
+- **No `display` on `.promo`.** A closed `<dialog>` is hidden by the
+  browser's own `display: none`; setting display would show it on every
+  visit. Same trap as `[hidden]`.
+- If `localStorage` is blocked (some private windows), the close cannot be
+  remembered and it opens on every home-page visit. Rare, and better than
+  never showing it to those people at all.
+- With JavaScript off it never opens.
+- **A pill brings it back.** Once it has been closed, a small "New · Merry
+  Little Finds" button (`[data-promo-reopen]`) sits in the bottom-right
+  corner of the home page and reopens it. **It wears the promotion's
+  colours**, set by four custom properties in its `style` attribute
+  (`--promo-paper`, `--promo-ink`, `--promo-tag`, `--promo-ring`). For Merry
+  Little Finds they were sampled from the banner: light parchment `#fdf8ec` (the lightest of the banner, a shade warmer than the site's cards), title
+  red `#8e030a`, ribbon green `#17421b`, gold `#a68454`, with a thin double
+  edge like the banner's ruled border. The name is in the site's own serif
+  italic and the tag in its small-caps sans, so the colours change per
+  promotion but the type stays the site's. Delete the `style` attribute and
+  it falls back to the site palette with the vendor cards' teal tag. It shows on later visits too, for as long as the promotion
+  runs, is hidden while the popup is open, and goes when `data-promo-until`
+  arrives. When it opened the popup, focus goes back to it on close: the
+  dialog cannot hand focus back by itself, because the pill was hidden
+  while the dialog was up. 44px tall on touch screens. Its words name the
+  promotion, so change them with the dialog.
+
+**For the next promotion**: give `data-promo` a new name (so everyone sees
+it once, including people who closed the last one), change
+`data-promo-until`, the banner and its alt text, the `aria-label`, the
+strip's two colours on the `<dialog>`, the button's link if it should go
+somewhere else, and the pill's words and colours. To retire one early, delete
+the `<dialog>`; an expired one can also just stay, since it never opens.
+Banners are 1280px wide (sharp at the popup's 640px on a 2x screen) in
+`assets/events/`.
 
 ## Facebook feed
 

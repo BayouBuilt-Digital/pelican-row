@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=207">
+<link rel="stylesheet" href="styles.css?v=215">
 
 <!-- Breadcrumbs, so a search result can show Home > Events & News -->
 <script type="application/ld+json">
@@ -141,7 +141,15 @@
              date on load, so an entry typed in the wrong place still shows
              in the right one. Keep authoring it nearest first anyway: with
              JavaScript off, the markup order is the order people see. -->
-        <li class="event event-media event-upcoming">
+        <!-- EVERY ENTRY HAS AN id, so it can be linked to directly:
+             events.html#art-walk-2026-12-19. Linking to #upcoming instead
+             lands on whatever happens to be first that day, which moves as
+             the list re-sorts and entries expire. The id is the title in
+             lower case with dashes, then the entry's FIRST date (the posting
+             date for news), which keeps two sales with the same name apart.
+             Give a new entry one, and never change an id once it has been
+             shared: the old links would stop finding it. -->
+        <li id="one-day-pop-up-2026-10-15" class="event event-media event-upcoming">
           <div class="event-body">
             <p class="event-when">
               <time datetime="2026-10-15">Thursday 15 October 2026</time>
@@ -168,7 +176,7 @@
           </div>
         </li>
 
-        <li class="event event-media event-upcoming">
+        <li id="pelican-row-warehouse-sale-2026-10-24" class="event event-media event-upcoming">
           <div class="event-body">
             <!-- One weekend left of this sale, so one chip. The October
                  10th-11th mornings moved to the past list with their own
@@ -210,7 +218,7 @@
           </div>
         </li>
 
-        <li class="event event-media event-upcoming">
+        <li id="community-yard-sale-2026-11-14" class="event event-media event-upcoming">
           <div class="event-body">
             <p class="event-when">
               <time datetime="2026-11-14">Saturday 14 November 2026</time>
@@ -245,7 +253,7 @@
           </div>
         </li>
 
-        <li class="event event-media event-upcoming">
+        <li id="closed-for-thanksgiving-2026-11-26" class="event event-media event-upcoming">
           <div class="event-body">
             <!-- A closure rather than an event, listed here so somebody
                  planning a visit sees it. It expires like any other entry,
@@ -277,7 +285,7 @@
           </div>
         </li>
 
-        <li class="event event-media event-upcoming">
+        <li id="open-for-cyber-monday-2026-11-30" class="event event-media event-upcoming">
           <div class="event-body">
             <!-- A Monday, which is normally a closed day, opening on the
                  usual 10am-6pm hours (confirmed by the market). -->
@@ -309,7 +317,7 @@
           </div>
         </li>
 
-        <li class="event event-media event-upcoming">
+        <li id="warehouse-sale-bring-your-own-box-2026-12-05" class="event event-media event-upcoming">
           <div class="event-body">
             <p class="event-when">
               <time datetime="2026-12-05">Saturday 5</time> and
@@ -334,7 +342,31 @@
           </div>
         </li>
 
-        <li class="event event-media event-upcoming">
+        <li id="merry-little-finds-2026-12-13" class="event event-media event-upcoming">
+          <div class="event-body">
+            <p class="event-when">
+              <time datetime="2026-12-13">Sunday 13</time> to
+              <time datetime="2026-12-24">Thursday 24 December 2026</time>
+            </p>
+            <h3>Merry Little Finds</h3>
+            <p>
+              Special holiday prices on selected items at nine booths across
+              the market, right up to Christmas Eve. Open the flyer for the
+              booth list, or screenshot it and keep it handy as you explore.
+            </p>
+            <a class="fb-button" href="https://www.facebook.com/p/Pelican-Row-Estate-Market-100091994943430/" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.25-1.5 1.55-1.5h1.65V3.6A22 22 0 0 0 14.3 3.5c-2.4 0-4 1.45-4 4.1v2.3H7.6V13h2.7v8z"/></svg>
+              <span>Follow on Facebook</span>
+            </a>
+          </div>
+          <div class="event-flyers">
+            <img class="event-flyer" src="assets/events/merry-little-finds-december-13-24.jpg"
+                 alt="Pelican Row Estate and Market, Merry Little Finds, December 13 to 24. Your pocket booth list, special holiday prices on selected items: BZ01 Brad; MR05 Faerybug Curios; JG09 JJ&amp;B Bayou Boujee; DH12 The Raven's Nest; KV29 Thrifty Reed; DS30 Forever a Memory; ZR110 Acadian Rewind; AG121 Annie Bruin; LD124 St Cajetan's Corner. Save this list and explore: screenshot it, keep it handy, find your favorites."
+                 width="720" height="900" loading="lazy">
+          </div>
+        </li>
+
+        <li id="art-walk-2026-12-19" class="event event-media event-upcoming">
           <div class="event-body">
             <!-- The flyer gives the date and, separately, the market's usual
                  Wednesday-Sunday hours. The 19th is a Saturday, so the Art
@@ -362,7 +394,7 @@
           </div>
         </li>
 
-        <li class="event event-media event-upcoming">
+        <li id="outdoor-community-garage-sale-2027-03-20" class="event event-media event-upcoming">
           <div class="event-body">
             <!-- The flyer says "March 20th" with no year. It went up in
                  November 2026, so the next March 20th is 2027, a Saturday.
@@ -410,7 +442,7 @@
              The <time> here is the posting date, NOT an event date, which
              is why data-posted is checked first when the expiry is worked
              out. -->
-        <li class="event event-media" data-posted="2026-10-13">
+        <li id="gift-cards-are-here-2026-10-13" class="event event-media" data-posted="2026-10-13">
           <div class="event-body">
             <p class="event-when">
               <time datetime="2026-10-13">Tuesday 13 October 2026</time>
@@ -463,7 +495,7 @@
         <div class="events-col" data-events-past-col>
           <h3 class="events-col-title">Events</h3>
           <ul class="events" data-events-past>
-        <li class="event event-media">
+        <li id="pelican-row-warehouse-sale-2026-10-10" class="event event-media">
           <div class="event-body">
             <p class="event-when">
               <time datetime="2026-10-10">Saturday 10</time> and
@@ -501,7 +533,7 @@
           </div>
         </li>
 
-        <li class="event event-media">
+        <li id="warehouse-sale-one-more-night-2026-09-27" class="event event-media">
           <div class="event-body">
             <p class="event-when">
               <time datetime="2026-09-27">Sunday 27 September 2026</time> &middot; 6&ndash;8pm
@@ -518,7 +550,7 @@
                width="900" height="750" loading="lazy">
         </li>
 
-        <li class="event event-media">
+        <li id="warehouse-sale-sneak-peek-2026-09-25" class="event event-media">
           <div class="event-body">
             <p class="event-when">
               <time datetime="2026-09-25">Friday 25</time> and
@@ -541,7 +573,7 @@
         <div class="events-col" data-news-past-col>
           <h3 class="events-col-title">News</h3>
           <ul class="events" data-news-past>
-        <li class="event event-media" data-posted="2026-09-25">
+        <li id="were-now-a-trust-acadiana-member-2026-09-25" class="event event-media" data-posted="2026-09-25">
           <div class="event-body">
             <p class="event-when">
               <time datetime="2026-09-25">Friday 25 September 2026</time>
@@ -601,6 +633,6 @@
   </div>
 </footer>
 
-<script src="script.js?v=207"></script>
+<script src="script.js?v=215"></script>
 </body>
 </html>

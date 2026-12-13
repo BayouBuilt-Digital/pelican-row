@@ -983,16 +983,28 @@
     return NaN;
   }
 
-  /* Current events run SOONEST FIRST, put in that order here rather than
-     trusted to the order they were typed in. Somebody who reads the top
-     entry and stops should have read the next thing they can turn up to,
-     not a sale three weeks out sitting above one this Saturday.
+  /* Current events are put in order here rather than trusted to the order
+     they were typed in. Somebody who reads the top entry and stops should
+     have read the thing they are most likely to miss.
 
-     Keyed on an entry's FIRST date, so an event already under way (a
-     weekend sale on its Sunday) stays above one that has not started.
-     Undated entries go to the top: an event with no date is happening now,
-     which is sooner than anything with one. Ties keep the order of the
-     markup, because sort is stable.
+     Two groups:
+
+       1. UNDER WAY: today is on or after the entry's first date. These come
+          first, and among them WHICHEVER ENDS SOONEST leads. That is the
+          overlap rule. Merry Little Finds (13-24 December) and the Art Walk
+          (19 December) both count as under way on the 19th, and the Art
+          Walk ends that day, so it goes on top for its one day; from the
+          20th it has moved to the past list and the promotion is back on
+          top. On the 13th-18th the Art Walk has not started, so it waits in
+          group 2 below the running promotion.
+
+       2. NOT STARTED: after those, soonest start first, so a sale this
+          Saturday is above one three weeks out.
+
+     An undated entry counts as under way with no end, so it sits after the
+     dated ones in group 1: a standing notice should not push a one-day
+     event down on its day. Ties keep the order of the markup, because sort
+     is stable.
 
      Only current events. Past lists run newest first and the News column
      is a handful of posts that do not need it. */
@@ -1009,11 +1021,23 @@
 
   function sortSoonest(list) {
     var items = Array.prototype.slice.call(list.querySelectorAll(":scope > .event"));
+    /* [group, day]: group 0 is under way, keyed by when it ends; group 1 is
+       not started, keyed by when it starts. A finite stand-in rather than
+       Infinity for "no end", so two of them compare as equal instead of
+       Infinity - Infinity = NaN. */
+    var NO_END = 8.64e15;
     var rank = function (el) {
-      var d = startOf(el);
-      return isNaN(d) ? -Infinity : d;
+      var start = startOf(el);
+      if (!(todayUTC < start)) {            /* true for NaN: undated is on */
+        var end = expiryOf(el);
+        return [0, isNaN(end) ? NO_END : end];
+      }
+      return [1, start];
     };
-    items.sort(function (a, b) { return rank(a) - rank(b); });
+    items.sort(function (a, b) {
+      var ra = rank(a), rb = rank(b);
+      return (ra[0] - rb[0]) || (ra[1] - rb[1]);
+    });
     /* Re-appending moves each one to the end, so after the loop they sit
        in sorted order. Comments in the list stay where they are. */
     for (var i = 0; i < items.length; i++) list.appendChild(items[i]);
@@ -1082,6 +1106,103 @@
     if (col.toCol) col.toCol.hidden = col.to.querySelectorAll(".event").length === 0;
   }
 
+  /* ── Promotion popup ─────────────────────────────────────
+     A <dialog data-promo="name"> on the home page opens on load until the
+     visitor closes it. Reloading before they do brings it back; after they
+     do, it stays closed on that browser for good. "Closed" is any way out:
+     the Close button, Escape, a click on the dimmed page around it, or the
+     button through to Events & News (they have seen it and gone to look,
+     so it has done its job and should not greet them on the way back).
+
+     Remembered per promotion: the key carries the data-promo name, so the
+     next one with a new name is shown once to everyone, including people
+     who closed this one.
+
+     It stops opening by itself from data-promo-until, compared as a UTC
+     calendar day like the events expiry, so a December 13-24 promotion is
+     not still asking for attention on Boxing Day.
+
+     If localStorage is blocked (some private windows, strict privacy
+     settings) the close cannot be remembered, and the popup opens on each
+     visit to the home page. Rare, and the alternative, never showing it to
+     those people at all, is worse. */
+  var promo = document.querySelector("dialog[data-promo]");
+
+  if (promo && typeof promo.showModal === "function") {
+    var promoKey = "promo-closed:" + promo.getAttribute("data-promo");
+    var promoUntil = promo.getAttribute("data-promo-until");
+
+    var promoClosed = false;
+    try { promoClosed = localStorage.getItem(promoKey) === "1"; } catch (e) {}
+
+    var rememberPromo = function () {
+      try { localStorage.setItem(promoKey, "1"); } catch (e) {}
+    };
+
+    var promoNow = new Date();
+    var promoToday = Date.UTC(promoNow.getFullYear(), promoNow.getMonth(), promoNow.getDate());
+    var promoOver = promoUntil ? promoToday >= dayUTC(promoUntil) : false;
+
+    /* The pill in the corner that brings it back, for someone who closed it
+       and then wanted another look. Shown whenever the popup is closed while
+       the promotion is running, hidden while it is open and once it ends. */
+    var promoReopen = document.querySelector("[data-promo-reopen]");
+
+    var openPromo = function () {
+      var banner = promo.querySelector("img[data-src]");
+      if (banner && !banner.getAttribute("src")) banner.src = banner.getAttribute("data-src");
+      if (promoReopen) promoReopen.hidden = true;
+      promo.showModal();
+    };
+
+    if (!promoOver) {
+      /* Every way of closing a dialog fires "close", Escape included, so
+         this one listener remembers them all and brings the pill out. */
+      /* A dialog hands focus back to whatever opened it, but the pill is
+         hidden while the dialog is up, so there is nothing to hand it back
+         to and a keyboard user lands at the top of the page. When the pill
+         opened it, focus goes back to the pill explicitly. */
+      var openedFromPill = false;
+
+      promo.addEventListener("close", function () {
+        rememberPromo();
+        if (promoReopen) {
+          promoReopen.hidden = false;
+          if (openedFromPill) promoReopen.focus();
+        }
+        openedFromPill = false;
+      });
+
+      if (promoReopen) promoReopen.addEventListener("click", function () {
+        openedFromPill = true;
+        openPromo();
+      });
+
+      Array.prototype.forEach.call(promo.querySelectorAll("[data-promo-close]"), function (btn) {
+        btn.addEventListener("click", function () { promo.close(); });
+      });
+
+      /* The link navigates away, so "close" may never fire: remember first. */
+      Array.prototype.forEach.call(promo.querySelectorAll("[data-promo-go]"), function (link) {
+        link.addEventListener("click", rememberPromo);
+      });
+
+      /* A click on the backdrop lands on the <dialog> element itself; a
+         click on the banner or the buttons lands on them instead. */
+      promo.addEventListener("click", function (e) {
+        if (e.target === promo) promo.close();
+      });
+
+      /* First visit (or not closed yet): open it. Closed before: just put
+         the pill out, so it is there if they want it. */
+      if (promoClosed) {
+        if (promoReopen) promoReopen.hidden = false;
+      } else {
+        openPromo();
+      }
+    }
+  }
+
   /* ── Linkable <details> ──────────────────────────────────
      Makes #send-your-links on the Our Vendors page work as a shareable
      link: the form is inside a closed <details>, and a plain anchor jump
@@ -1101,6 +1222,17 @@
     if (!id) return;
 
     var el = document.getElementById(id);
+
+    /* A link to one entry on Events & News (events.html#art-walk-2026-12-19).
+       The browser's own jump is aimed before this script has finished
+       re-sorting the list and moving finished entries to the past list, and
+       before the flyers above it have loaded, so it is aimed again here and
+       on load. Same "instant" reasoning as below. */
+    if (el && el.classList.contains("event")) {
+      el.scrollIntoView({ block: "start", behavior: "instant" });
+      return;
+    }
+
     /* Also catch a link aimed at something INSIDE the panel, such as a
        field, not only at the panel itself. */
     var box = el && (el.tagName === "DETAILS" ? el : el.closest("details"));

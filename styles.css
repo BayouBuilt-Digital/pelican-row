@@ -1448,6 +1448,31 @@ main > :last-child {
 .events-roomy .event { padding-block: 2.75rem; }
 .events-roomy .event:first-child { padding-top: 0; }
 
+/* An entry reached by its own link (events.html#art-walk-2026-12-19) gets a
+   brief wash that fades out, so the eye lands on the one that was linked
+   rather than on whichever entry happens to sit at the top of the screen.
+   Brick-tinted rather than paper so it also shows on the tinted past
+   section. Spread out past the entry's edges with a shadow, because an
+   entry has no side padding of its own to colour. None at all for anyone
+   who has asked for less motion. */
+@keyframes event-target {
+  from {
+    background-color: color-mix(in srgb, var(--brick) 9%, transparent);
+    box-shadow: 0 0 0 .9rem color-mix(in srgb, var(--brick) 9%, transparent);
+  }
+  to {
+    background-color: transparent;
+    box-shadow: 0 0 0 .9rem transparent;
+  }
+}
+.event:target {
+  border-radius: var(--radius);
+  animation: event-target 2.6s ease-out .3s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .event:target { animation: none; }
+}
+
 .event-when {
   margin: 0 0 .35rem;
   font-family: var(--sans);
@@ -1562,6 +1587,124 @@ main > :last-child {
   overflow: visible;
 }
 .lightbox::backdrop { background: rgba(28, 21, 17, .84); }
+
+/* ── Promotion popup ──────────────────────────────────────
+   The home page's <dialog data-promo>: the promotion's banner with two
+   buttons under it. Card paper so it reads as part of the site rather than
+   an advert dropped on top of it. A lighter backdrop than the lightbox's:
+   the page behind should still show through, because the visitor came for
+   that and this is asking for a moment, not taking over.
+
+   No display here. A closed <dialog> is hidden by the browser's own
+   display: none, and setting display on .promo would show it open on every
+   visit; the same trap as [hidden] elsewhere in this file. */
+.promo {
+  /* The strip under the banner takes the banner's own paper, set per
+     promotion on the <dialog> in index.html. Plain site paper by default. */
+  --promo-paper: var(--paper-card);
+  --promo-edge: var(--promo-paper);
+
+  width: min(92vw, 40rem);
+  max-height: 92vh;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--promo-paper);
+  color: var(--ink);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, .7);
+  overflow: auto;
+}
+.promo::backdrop { background: rgba(28, 21, 17, .6); }
+
+.promo-banner {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* The buttons sit on a continuation of the banner rather than on a blank
+   strip under it: the same paper as the banner's bottom margin where the
+   two meet, shading towards the banner's darker parchment at the bottom
+   corners, the way the printed card is lighter in the middle and aged at
+   its edges. With the defaults both colours are the site's card paper and
+   the gradient is flat. */
+.promo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .75rem;
+  padding: 1.25rem;
+  background: radial-gradient(130% 160% at 50% 0%,
+              var(--promo-paper) 45%, var(--promo-edge) 100%);
+}
+
+/* The pill that reopens it, bottom-right and small. It takes the
+   promotion's own colours, so it reads as a piece of that banner left on
+   the page rather than a stray site button or a chat widget: four custom
+   properties, set in index.html on the button for each promotion. The
+   defaults are the site's palette (paper, ink, the teal "New" tag of the
+   vendor cards), so a promotion without colours still looks at home.
+
+   The name is set in the site's own serif italic, which is what the banner
+   titles are set in; the tag stays in the site's small caps sans, like the
+   vendor "New" tag, so the two halves keep the site's type even when the
+   colours are the promotion's.
+
+   script.js shows it with the hidden attribute, so the display lives
+   behind :not([hidden]) or it would show on every visit. */
+.promo-reopen {
+  --promo-paper: var(--paper-card);
+  --promo-ink: var(--ink);
+  --promo-tag: var(--teal);
+  --promo-ring: #3c686c;
+}
+.promo-reopen:not([hidden]) {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 40;                    /* under the sticky header's 50 */
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .4rem 1rem .4rem .45rem;
+  border: 1px solid var(--promo-ring);
+  border-radius: 999px;
+  background: var(--promo-paper);
+  color: var(--promo-ink);
+  /* A hairline of the ring colour just inside the edge, like the double
+     rule round the banner, plus the lift that sets it off the page. */
+  box-shadow:
+    inset 0 0 0 2px var(--promo-paper),
+    inset 0 0 0 3px color-mix(in srgb, var(--promo-ring) 45%, transparent),
+    0 12px 28px -14px rgba(51, 39, 31, .5);
+  cursor: pointer;
+  transition: transform .18s, box-shadow .18s;
+}
+.promo-reopen-tag {
+  padding: .24rem calc(.62rem - .1em) .24rem .62rem;
+  border-radius: 999px;
+  border: 1px solid var(--promo-ring);
+  background: var(--promo-tag);
+  color: #fff;
+  font-family: var(--sans);
+  font-size: .6rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.promo-reopen-name {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.05rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+.promo-reopen:hover { transform: translateY(-1px); }
+.promo-reopen:focus-visible { outline: 2px solid var(--promo-ink); outline-offset: 3px; }
+/* A full 44px to tap on a touch screen, like the carousel arrows there. */
+@media (pointer: coarse) {
+  .promo-reopen:not([hidden]) { min-height: 44px; }
+}
 
 .lightbox img {
   display: block;

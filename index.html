@@ -37,7 +37,7 @@
      this HTML but can keep an old styles.css / script.js from cache, leaving
      new HTML running with an old script. Bump the number whenever either
      file changes (both tags, same number). -->
-<link rel="stylesheet" href="styles.css?v=207">
+<link rel="stylesheet" href="styles.css?v=215">
 
 <!-- Local business structured data, so Google shows the right info -->
 <script type="application/ld+json">
@@ -475,6 +475,52 @@
   </div>
 </footer>
 
-<script src="script.js?v=207"></script>
+<!-- PROMOTION POPUP. Opens over the home page on load until the visitor
+     closes it, then never again on that browser; reloading before closing
+     brings it back. script.js remembers the close in localStorage under the
+     data-promo name, and stops opening it altogether from data-promo-until.
+
+     For the NEXT promotion: change data-promo to a new name (so everyone
+     sees it once, including people who closed this one), the dates, the
+     banner and its alt text, and the button's link if it should go
+     elsewhere. To retire it early, delete the whole <dialog>.
+
+     The style attribute colours the strip under the banner to carry the
+     banner on: --promo-paper is the banner's own bottom margin, so there is
+     no seam where the picture stops, and --promo-edge is the darker
+     parchment towards its edges, for the same aged-paper shading. Change
+     both to the next banner's colours, or delete the attribute for plain
+     site paper.
+
+     The banner is data-src, not src, so it only downloads when the popup
+     actually opens: people who have already closed it do not pay for a
+     182KB picture they will never see. With JavaScript off the popup never
+     opens, which is the right way round for something this optional. -->
+<dialog class="promo" data-promo="merry-little-finds-2026" data-promo-until="2026-12-25" aria-label="Merry Little Finds, 13 to 24 December"
+        style="--promo-paper: #fdf5e9; --promo-edge: #f3e2c5;">
+  <img class="promo-banner" data-src="assets/events/merry-little-finds-banner.jpg"
+       width="1280" height="720"
+       alt="Pelican Row Estate and Market: Merry Little Finds, December 13 to 24. A little vintage charm. A little holiday magic. Special holiday prices in participating vendor booths. Explore our participating booths.">
+  <div class="promo-actions">
+    <a class="btn btn-primary" href="events.html#merry-little-finds-2026-12-13" data-promo-go>See it on Events &amp; News</a>
+    <button type="button" class="btn btn-ghost" data-promo-close>Close</button>
+  </div>
+</dialog>
+
+<!-- The way back in. A small pill in the corner that reopens the popup,
+     shown only once it has been closed and only while the promotion runs.
+     Its words name the promotion, so change them with the dialog above. -->
+<!-- Coloured to match this promotion's banner, through the four custom
+     properties in its style attribute (sampled from the banner: its cream,
+     the title's red, the ribbon's green, the gold rules). For the next
+     promotion, change them to that banner's colours, or delete the style
+     attribute and the pill falls back to the site's own palette. -->
+<button type="button" class="promo-reopen" data-promo-reopen hidden
+        style="--promo-paper: #fdf8ec; --promo-ink: #8e030a; --promo-tag: #17421b; --promo-ring: #a68454;">
+  <span class="promo-reopen-tag">New</span>
+  <span class="promo-reopen-name">Merry Little Finds</span>
+</button>
+
+<script src="script.js?v=215"></script>
 </body>
 </html>
