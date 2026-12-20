@@ -40,7 +40,7 @@
     if (s === "christmas") document.documentElement.setAttribute("data-season", s);
   })();
 </script>
-<link rel="stylesheet" href="styles.css?v=230">
+<link rel="stylesheet" href="styles.css?v=233">
 
 <!-- Breadcrumbs, so a search result can show Home > Events & News -->
 <script type="application/ld+json">
@@ -457,6 +457,29 @@
              The <time> here is the posting date, NOT an event date, which
              is why data-posted is checked first when the expiry is worked
              out. -->
+        <!-- Holiday hours. data-until is the last day it shows: New Year's
+             Day, instead of the usual week for news, because the hours it
+             lists run to 1 January. It moves to the past list on the 2nd.
+             The same hours are also in the home page's Hours, line by line,
+             with the same attribute meaning the same thing. -->
+        <li id="holiday-hours-2026-12-20" class="event event-media" data-posted="2026-12-20" data-until="2027-01-01">
+          <div class="event-body">
+            <p class="event-when">
+              <time datetime="2026-12-20">Sunday 20 December 2026</time>
+            </p>
+            <h3>Holiday hours</h3>
+            <p>
+              We&rsquo;re open two extra days this week, Monday 21 and
+              Tuesday 22 December, 10am&ndash;6pm. On Christmas Eve and New
+              Year&rsquo;s Eve we close early, at 3pm, and we&rsquo;re closed
+              on Christmas Day and New Year&rsquo;s Day.
+            </p>
+          </div>
+          <img class="event-flyer" src="assets/events/holiday-hours-2026.jpg"
+               alt="Pelican Row Estate and Market holiday hours: Monday December 21st, 10am to 6pm. Tuesday December 22nd, 10am to 6pm. Christmas Eve, 10am to 3pm. Christmas, closed. New Year's Eve, 10am to 3pm. New Year's, closed."
+               width="754" height="800" loading="lazy">
+        </li>
+
         <li id="gift-cards-are-here-2026-10-13" class="event event-media" data-posted="2026-10-13">
           <div class="event-body">
             <p class="event-when">
@@ -648,6 +671,6 @@
   </div>
 </footer>
 
-<script src="script.js?v=230"></script>
+<script src="script.js?v=233"></script>
 </body>
 </html>

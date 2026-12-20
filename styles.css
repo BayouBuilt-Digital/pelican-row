@@ -1007,6 +1007,34 @@ main > :last-child {
 .hours > div { display: flex; justify-content: space-between; gap: 1.5rem; max-width: 24rem; }
 .hours dt { color: var(--ink-soft); }
 .hours dd { margin: 0; font-variant-numeric: tabular-nums; }
+/* Rows are flex, and a display on them would override [hidden]: without
+   this every dated holiday line would show all year. Same trap as
+   .carousel-nav and .vendor elsewhere in this file. */
+.hours > div[hidden] { display: none; }
+
+/* The holiday lines under the usual hours: a small label, then the same
+   two-column rows. script.js shows the block only while at least one of
+   its dated lines still applies.
+
+   Set off from the usual hours by the same hairline that separates the
+   Facebook copy from the Google reviews on this page, with its gap split
+   evenly either side so the line sits centred, as that one does; smaller
+   here because the list is. As wide as the hours rows, not the column. */
+.hours-holiday {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  max-width: 24rem;
+}
+.hours-holiday-title {
+  margin: 0 0 .4rem;
+  font-family: var(--sans);
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--brick);
+}
 
 /* The gift card denominations. A run of figures separated by hairlines, not
    a bulleted list and NOT a row of bordered plates.
@@ -2892,9 +2920,9 @@ html[data-season="christmas"] .site-header .wordmark-rule::after {
    otherwise put the row back on screen all year. */
 html:not([data-season="christmas"]) [data-season-only="christmas"] { display: none; }
 
-/* The holiday line's label in holly green, so it reads as the season's
-   addition to the usual hours rather than as part of them. */
-html[data-season="christmas"] .hours [data-season-only] dt { color: var(--holly); }
+/* In December the holiday hours' label goes holly green, with the rest
+   of the season's labels. */
+html[data-season="christmas"] .hours-holiday-title { color: var(--holly); }
 
 
 /* Snow, falling in the top picture of each page and nowhere else: over

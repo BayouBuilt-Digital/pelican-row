@@ -892,9 +892,14 @@
      the situation this replaced, rather than a live sale vanishing off the
      page the morning it opens.
 
-     data-expires overrides it, for an entry with no date to work from. The
-     Trust Acadiana announcement is the case: it is news, not an event, so it
-     carries an explicit date to come down.
+     data-until overrides it: the LAST DAY the entry shows, and it moves to
+     the past list the day after. For news that should stay up longer (or
+     shorter) than its week, or an entry with no date to work from. The
+     holiday hours post is the case: data-until="2027-01-01" keeps it up
+     through New Year's Day. It is the same attribute, with the same
+     meaning, as the holiday hours lines on the home page; it used to be
+     data-expires, counted as the day it came DOWN, which was a day off from
+     those lines and easy to get wrong.
 
      Dates are compared as UTC calendar days on both sides. `new
      Date("2026-10-26")` parses as UTC midnight while `new Date()` is local,
@@ -926,7 +931,14 @@
      sale as current would send somebody to a car park with nobody in it.
 
      0 turns it off. The newest are picked by data-posted, so an item with
-     no posting date can never be kept by this. */
+     no posting date can never be kept by this.
+
+     A post with data-until is never kept either. That attribute is a
+     stated last day: the holiday hours post shows through 1 January, and
+     holding it as "the latest news" after that would show New Year's
+     hours that have passed. Such a post simply does not count, so the
+     newest post WITHOUT an end date is the one held, and it can sit beside
+     the dated one while that runs. */
   var NEWS_ALWAYS_SHOW = 1;
 
   function postedDay(entry) {
@@ -934,12 +946,14 @@
     return posted ? dayUTC(posted) : NaN;
   }
 
-  /* The n most recently posted entries in a list. Ties keep the order of
-     the markup, which runs newest first, because sort is stable. */
+  /* The n most recently posted entries in a list, leaving out any with a
+     stated end date. Ties keep the order of the markup, which runs newest
+     first, because sort is stable. */
   function newest(list, n) {
     if (!n) return [];
     var dated = [];
     for (var i = 0; i < list.length; i++) {
+      if (list[i].hasAttribute("data-until")) continue;
       if (!isNaN(postedDay(list[i]))) dated.push(list[i]);
     }
     dated.sort(function (a, b) { return postedDay(b) - postedDay(a); });
@@ -947,10 +961,11 @@
   }
 
   function expiryOf(entry) {
-    /* 1. An explicit date always wins, for anything that should linger or
-          come down early. */
-    var stated = entry.getAttribute("data-expires");
-    if (stated) return dayUTC(stated);
+    /* 1. An explicit last day always wins, for anything that should linger
+          or come down early. It shows through that day and expires the
+          next. */
+    var stated = entry.getAttribute("data-until");
+    if (stated) return dayUTC(stated) + 86400000;
 
     /* 2. data-posted marks the entry as news, and news runs for a week from
           the day it went up.
@@ -1253,6 +1268,43 @@
      early scroll has already aimed at it. */
   window.addEventListener("load", openTarget);
   window.addEventListener("hashchange", openTarget);
+
+  /* ── Dated lines (holiday hours) ─────────────────────────
+     Anything with data-until="YYYY-MM-DD" shows up to and including that
+     day and is hidden from the next. data-until="MM-DD" means that day
+     every year. The elements are written hidden, so with JavaScript off
+     none of them show: better no holiday hours than stale ones.
+
+     Kept apart from the December theme on purpose: the New Year's Day line
+     is dated 1 January, when the theme has already switched off.
+
+     A [data-holiday-hours] block is shown only while at least one of its
+     lines still applies, counting a December-only line (data-season-only)
+     only in December. Compared as calendar days, by the visitor's date. */
+  var dayNow = new Date();
+  var dayToday = Date.UTC(dayNow.getFullYear(), dayNow.getMonth(), dayNow.getDate());
+  var seasonNow = document.documentElement.getAttribute("data-season");
+
+  /* :not(.event): event and news entries carry data-until too, with the
+     same meaning, but they are MOVED to the past list by the code above,
+     never hidden. */
+  Array.prototype.forEach.call(document.querySelectorAll("[data-until]:not(.event)"), function (el) {
+    var p = el.getAttribute("data-until").split("-");
+    var until = p.length === 3
+      ? Date.UTC(+p[0], +p[1] - 1, +p[2])
+      : Date.UTC(dayNow.getFullYear(), +p[0] - 1, +p[1]);
+    /* Written this way round so a date that will not parse (NaN) keeps the
+       line hidden rather than showing it. */
+    el.hidden = !(dayToday <= until);
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-holiday-hours]"), function (block) {
+    var live = Array.prototype.some.call(block.querySelectorAll("[data-until]"), function (el) {
+      var seasonOnly = el.getAttribute("data-season-only");
+      return !el.hidden && (!seasonOnly || seasonOnly === seasonNow);
+    });
+    block.hidden = !live;
+  });
 
   /* ── December snow ───────────────────────────────────────
      Falls in the top picture of each page while the December theme is on

@@ -408,6 +408,7 @@ Anchors as of December 2026:
 | Merry Little Finds | `#merry-little-finds-2026-12-13` |
 | Art Walk | `#art-walk-2026-12-19` |
 | Outdoor Community Garage Sale | `#outdoor-community-garage-sale-2027-03-20` |
+| Holiday hours (news) | `#holiday-hours-2026-12-20` |
 | Gift cards are here (news) | `#gift-cards-are-here-2026-10-13` |
 | Pelican Row Warehouse Sale (Oct 10–11) | `#pelican-row-warehouse-sale-2026-10-10` |
 | Warehouse Sale: one more night | `#warehouse-sale-one-more-night-2026-09-27` |
@@ -615,6 +616,15 @@ until a newer one is posted; then it ages out on its normal schedule.
   showing last Saturday's sale as current would send somebody to an empty
   car park.
 - Set it to `0` to turn the floor off, or raise it to keep more.
+- **A post with `data-until` is never kept.** That attribute is a stated
+  last day, so the floor must not hold it past it. The holiday hours post
+  (`data-until="2027-01-01"`, so it runs through New Year's Day rather
+  than the usual week) moves to the past list on 2 January instead of
+  sitting on as "the latest news" with New Year's hours that have passed.
+  The newest post without an end date is the one held, so the gift cards
+  post shows beside it and stays after. Checked: News on 20 and 28
+  December and 1 January is Holiday hours plus Gift cards; on 2 January,
+  Gift cards only.
 
 Checked against the real script with the clock stubbed:
 
@@ -634,8 +644,16 @@ line an event shows its event date in, so both carry a `<time>`. That is why
 would come down on the 14th instead of the 20th. `data-posted` is the thing
 that says which kind of entry it is.
 
-**`data-expires="YYYY-MM-DD"` overrides both**, for anything that should
-linger or come down early.
+**`data-until="YYYY-MM-DD"` overrides both**: the **last day** the entry
+shows, for anything that should linger or come down early. It moves to the
+past list the day after. Leave it off and news runs its usual week from
+`data-posted`. This is the same attribute, meaning the same thing, as the
+holiday hours lines on the home page, so "until 1 January" is written
+`2027-01-01` everywhere. It used to be `data-expires`, counted as the day
+the entry came **down**, which was one day off from those lines and easy to
+get wrong; it was renamed and the one post using it moved to the new
+meaning. (The holiday hours script skips `.event` entries, which are moved
+to the past list, never hidden.)
 
 So the order an entry is read in is: explicit date, then posted plus a week,
 then the event's own last date plus a day, then never.
@@ -659,7 +677,7 @@ script with the clock stubbed, at a date past all of them:
 | `data-posted`, 6 days ago | **stays put** |
 | `data-posted`, 7 days ago | expires that day |
 | `data-posted` **and** a `<time>` | treated as news; posted wins |
-| `data-expires` in the future | **stays put**, the attribute wins |
+| `data-until` in the future | **stays put**, the attribute wins |
 
 The worst case is a stale entry somebody moves by hand, which is the situation
 this replaced. A live sale never disappears the morning it opens.
@@ -1841,8 +1859,9 @@ shows only while the theme is on, by the same switch and with no script of
 its own: `html:not([data-season="christmas"]) [data-season-only="christmas"]`
 hides it the rest of the year. The rule hides when the mark is absent,
 rather than showing when present, so the element keeps its own display
-(the hours rows are flex). First use: **"Christmas Day · Closed"** as a
-third row in the home page's hours, with its label in holly green.
+(the hours rows are flex). Used by the yearly **Christmas Day: Closed**
+line in the home page's holiday hours (see "Hours"); the "Holiday hours"
+label goes holly green in December.
 
 No December photo of the shop for now; if one is taken, it can replace the
 home page photo the same way.
@@ -2136,8 +2155,32 @@ cost of having no build step; see the note at the top of this file.
 ## Hours
 
 Wednesday – Sunday, 10:00 am – 6:00 pm. Closed Monday and Tuesday.
-**Closed Christmas Day**: that row is in the home page's hours list but only
-shows in December (see "December theme").
+**Holiday hours** sit in their own small list under the usual hours on the
+home page (`[data-holiday-hours]`), one line per day, set off from them by
+the same hairline that separates the Facebook copy from the Google reviews
+(gap split evenly either side, as wide as the hours rows). **Each line carries
+`data-until`, the last day it applies, and disappears by itself the day
+after**; the whole list hides when none are left. `data-until="YYYY-MM-DD"`
+is a one-off; `data-until="MM-DD"` repeats every year. The lines are written
+`hidden` and only `script.js` shows them, so with JavaScript off nobody sees
+stale hours.
+
+They are dated by their own dates, **not** by the December theme, because
+New Year's Day is 1 January, when the theme is already off and the line
+matters most. The one yearly line, **Christmas Day: Closed**
+(`data-until="12-25"` plus `data-season-only="christmas"`), shows 1-25
+December every year. The 2026 lines: Mon 21 and Tue 22 December
+10:00-6:00 (extra days), Christmas Eve 10:00-3:00, Christmas Day closed,
+New Year's Eve 10:00-3:00, New Year's Day closed.
+
+Checked with the clock faked: all six on 20 December; each gone the day
+after its date; only New Year's Day on 1 January (theme off); the list gone
+on 2 January; next year only Christmas Day, 1-25 December.
+
+**For next year**: delete the dated lines and add the new season's. Tell
+Google Business Profile as well; Google takes holiday hours from there.
+Note `.hours > div[hidden] { display: none; }` in `styles.css`: the rows
+are flex, which would otherwise override `hidden` and show every line.
 
 These live in **two** places in `index.html` — the visible list in the Visit
 section, and the `openingHoursSpecification` block in the `<head>` (that one

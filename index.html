@@ -48,7 +48,7 @@
     if (s === "christmas") document.documentElement.setAttribute("data-season", s);
   })();
 </script>
-<link rel="stylesheet" href="styles.css?v=230">
+<link rel="stylesheet" href="styles.css?v=233">
 
 <!-- Local business structured data, so Google shows the right info -->
 <script type="application/ld+json">
@@ -356,11 +356,38 @@
           <dl class="hours">
             <div><dt>Wednesday &ndash; Sunday</dt><dd>10:00 am &ndash; 6:00 pm</dd></div>
             <div><dt>Monday &amp; Tuesday</dt><dd>Closed</dd></div>
-            <!-- December only: shown by the same switch as the Christmas
-                 theme (data-season-only, see the December section of
-                 styles.css), and hidden the rest of the year. -->
-            <div data-season-only="christmas"><dt>Christmas Day</dt><dd>Closed</dd></div>
           </dl>
+
+          <!-- HOLIDAY HOURS. Each line carries data-until, the last day it
+               applies, and script.js shows it only up to and including that
+               day: every line disappears by itself the day after. Written
+               hidden, so with JavaScript off none of them show, rather than
+               showing out-of-date hours for ever. The whole block stays
+               hidden when none of its lines are left.
+
+               data-until="YYYY-MM-DD" is a one-off, for this year's hours.
+               data-until="MM-DD" repeats every year: Christmas Day, which
+               also carries data-season-only so it only appears in December
+               (Dec 1-25 each year).
+
+               Dated by its own date, not by the December theme, because
+               New Year's Day is 1 January: the theme is already off then,
+               and that is the day the line matters.
+
+               For next year: delete the dated lines and add the new ones.
+               If hours change, tell Google Business Profile too; Google
+               takes holiday hours from there, not from this page. -->
+          <div class="hours-holiday" data-holiday-hours hidden>
+            <p class="hours-holiday-title">Holiday hours</p>
+            <dl class="hours">
+              <div data-until="2026-12-21" hidden><dt>Monday, December 21</dt><dd>10:00 am &ndash; 6:00 pm</dd></div>
+              <div data-until="2026-12-22" hidden><dt>Tuesday, December 22</dt><dd>10:00 am &ndash; 6:00 pm</dd></div>
+              <div data-until="2026-12-24" hidden><dt>Christmas Eve</dt><dd>10:00 am &ndash; 3:00 pm</dd></div>
+              <div data-until="12-25" data-season-only="christmas" hidden><dt>Christmas Day</dt><dd>Closed</dd></div>
+              <div data-until="2026-12-31" hidden><dt>New Year&rsquo;s Eve</dt><dd>10:00 am &ndash; 3:00 pm</dd></div>
+              <div data-until="2027-01-01" hidden><dt>New Year&rsquo;s Day</dt><dd>Closed</dd></div>
+            </dl>
+          </div>
         </div>
 
         <div class="detail">
@@ -547,6 +574,6 @@
   <span class="promo-reopen-name">Merry Little Finds</span>
 </button>
 
-<script src="script.js?v=230"></script>
+<script src="script.js?v=233"></script>
 </body>
 </html>
