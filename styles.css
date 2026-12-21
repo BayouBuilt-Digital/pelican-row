@@ -2855,10 +2855,13 @@ html[data-locked] body > *:not(.gate):not(noscript) { display: none !important; 
      - a red, gold and green triple rule under the header and above the
        footer, after the ruled border of that banner;
      - a holly sprig tucked under the right end of the wordmark's rule;
-     - the wordmark's rule itself in gold.
+     - the wordmark's rule itself in gold;
+     - a candy cane edge on the vendor and partner cards;
+     - the home page cards' round icons hung as ornaments.
    No snow, no animation, no seasonal fonts. */
 html[data-season="christmas"] {
   --holly: #1d4a24;
+  --berry: #8e030a;   /* truer red than --brick, which reads brown beside green */
   --gold: #a68454;
   /* Three 1px lines with a 1px gap between each: brick, gold, holly. */
   --season-rule: linear-gradient(to bottom,
@@ -2942,6 +2945,81 @@ html:not([data-season="christmas"]) [data-season-only="christmas"] { display: no
 /* In December the holiday hours' label goes holly green, with the rest
    of the season's labels. */
 html[data-season="christmas"] .hours-holiday-title { color: var(--holly); }
+
+/* The round icon badges on the home page's three cards become ornaments:
+   red, green and gold, each hanging from the top of its card on a gold
+   thread. The badge keeps its size and place; the thread, loop and cap are
+   all one ::before drawn in the card's empty top padding, so nothing moves.
+   Its height is that padding (2rem), which is what makes the thread meet
+   the card's edge: change one with the other. */
+html[data-season="christmas"] .card-mark {
+  --bauble: var(--berry);
+  position: relative;
+  background-color: color-mix(in srgb, var(--bauble) 17%, var(--paper-card));
+  /* A soft shine, upper left, so it reads as a ball and not a disc. */
+  background-image: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .75), transparent 42%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--bauble) 38%, transparent);
+  color: var(--bauble);
+}
+html[data-season="christmas"] .card:nth-child(3n + 2) .card-mark { --bauble: var(--holly); }
+/* Darker than --gold, which is too pale for the icon's thin lines. */
+html[data-season="christmas"] .card:nth-child(3n) .card-mark { --bauble: #7d5c28; }
+html[data-season="christmas"] .card-mark::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 1px);
+  width: 10px;
+  height: calc(2rem + 1px);      /* the 1px it is tucked into the ball */
+  transform: translateX(-50%);
+  background:
+    linear-gradient(var(--gold), var(--gold)) 50% 100% / 10px 4px no-repeat,          /* cap */
+    radial-gradient(circle, transparent 2px, var(--gold) 2.4px 3.2px, transparent 3.6px)
+      50% calc(100% - 3px) / 8px 8px no-repeat,                                       /* loop */
+    linear-gradient(var(--gold), var(--gold)) 50% 0 / 1px calc(100% - 10px) no-repeat; /* thread */
+  pointer-events: none;
+}
+@media (hover: hover) {
+  html[data-season="christmas"] .card:hover .card-mark {
+    background-color: var(--bauble);
+    background-image: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .3), transparent 42%);
+    color: var(--paper-card);
+  }
+}
+
+/* Vendor and partner cards get a candy cane edge: slanted red and white
+   stripes. Two backgrounds: the card's own colour inside the border, the
+   stripes underneath it, showing only through the see-through border.
+
+   2px, because stripes cannot be made out on the usual 1px outline, and 3px
+   in a stronger red was too heavy across a full page of cards. The padding
+   gives the extra 1px back, so a card is exactly the size it is the rest of
+   the year. (Red and green outlines by turns were tried first; four
+   to a row, they lined up as solid red and solid green columns.)
+
+   A paler hairline of the same red runs along both sides of the stripes. Without
+   it the white melts into the cream page and the cream card, and what is
+   left looks like the dashed edge of a coupon. The outer one is an outline
+   and the inner one a ::before, not box-shadows, because the hover lift
+   replaces the card's box-shadow and would drop them. */
+html[data-season="christmas"] .vendor {
+  --cane-red: color-mix(in srgb, var(--berry) 62%, #fff);
+  --cane-line: color-mix(in srgb, var(--berry) 34%, #fff);
+  border: 2px solid transparent;
+  padding: calc(1.5rem - 1px) calc(1.4rem - 1px);
+  background:
+    linear-gradient(var(--paper-card), var(--paper-card)) padding-box,
+    repeating-linear-gradient(-45deg, var(--cane-red) 0 4px, #fff 4px 8px) border-box;
+  outline: 1px solid var(--cane-line);
+}
+html[data-season="christmas"] .vendor::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--cane-line);
+  border-radius: 1px;
+  pointer-events: none;
+}
 
 
 /* Snow, falling in the top picture of each page and nowhere else: over

@@ -1791,6 +1791,19 @@ in charge (the flyers already bring their own red and green):
 - **A brick, gold and holly triple rule** along the foot of the sticky
   header, in place of its hairline, and mirrored just above the footer.
   Drawn over the header's edge, so the header is no taller.
+- **A candy cane edge on the vendor and partner cards**: slanted red and
+  white stripes, 2px wide, on every card, with a pale red line along both
+  sides (without it the white melts into the cream and it looks like a
+  coupon's dashed edge). The padding gives back the 1px
+  over the usual outline, so the cards stay the same size, and new cards get
+  it with nothing to set. Red and green outlines by turns were tried first,
+  but at four to a row they lined up as solid red and solid green columns.
+- **The home page cards' round icons hang as ornaments**, red, green and
+  gold, from a gold thread at the top of each card. The badges keep their
+  size and place: the thread, loop and cap are one `::before` in the card's
+  empty top padding, and its `2rem` height matches that padding so the
+  thread meets the card's edge. On hover each fills with its own colour.
+  A gentle swing on hover was tried and taken out as a little too much.
 - **The wordmark's rule in gold, with a holly sprig** (two scalloped leaves,
   three berries, an inline SVG) tucked under its right end, beside "Estate
   & Market". Absolutely positioned, so it takes **no width**: the header has
