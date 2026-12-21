@@ -368,8 +368,8 @@ Each event and news `<li>` carries an `id`, so a link can go straight to it:
 past list when they finish, so "the top of upcoming" is a different entry
 from one day to the next: on 19 December 2026 it was the Art Walk, and a
 popup about Merry Little Finds that pointed at `#upcoming` would have
-landed on the wrong thing. The Merry Little Finds popup on the home page
-links to `#merry-little-finds-2026-12-13`.
+landed on the wrong thing. The popup on the home page always links to its
+own entry, now `#holiday-hours-2026-12-20`.
 
 - **The id is the title in lower case with dashes, then the entry's first
   date** (its posting date for news). The date keeps two entries with the
@@ -1869,27 +1869,35 @@ home page photo the same way.
 ## Promotion popup (home page)
 
 A `<dialog class="promo" data-promo="…" data-promo-until="…">` at the foot
-of `index.html` opens over the home page on load. First used for Merry
-Little Finds, 13–24 December 2026: its banner, a **See it on Events &
-News** button and a **Close** button.
+of `index.html` opens over the home page on load, with a picture, a **See it
+on Events & News** button and a **Close** button. **Now: Holiday Hours**
+(`holiday-hours-2026`, through 2 January 2027), using the same file as the
+news post and linking to it. Before that, Merry Little Finds; its popup was
+replaced on 20 December 2026, while the event itself stayed on Events & News.
 
 - **Shows until closed, then never again on that browser.** Reloading
   before closing brings it back. Any way out counts as closed: the Close
   button, Escape, a click on the dimmed page around it, or the Events &
   News button (they have gone to look, so it should not greet them on the
   way back). Remembered in `localStorage` under `promo-closed:<data-promo>`.
-- **Stops by itself on `data-promo-until`**, the day after the promotion
-  ends, compared as a UTC calendar day like event expiry. Checked: open on
-  a faked 24 December, closed on the 25th for a visitor who never closed it.
+- **`data-promo-until` is the last day it shows**, the same meaning as
+  `data-until` on news and the holiday hours; the popup and the pill are
+  both gone the next day. It used to be the day it stopped. Checked: both
+  there on a faked 2 January, both gone on the 3rd.
 - **The banner is `data-src`, not `src`**, and is only fetched when the
   popup opens, so returning visitors who closed it never download it.
 - **The button strip carries the banner on** instead of being a blank
   band under it. Two custom properties on the `<dialog>`: `--promo-paper`
-  is the banner's own bottom margin (`#fdf5e9` for Merry Little Finds), so
-  there is no seam where the picture stops, and `--promo-edge` (`#f3e2c5`)
-  is its darker parchment towards the edges, shaded in with a radial
-  gradient the way the printed card is lighter in the middle. Without them
+  is the paper colour (for Holiday Hours `#fbf3e2`, the cream of the
+  flyer's day cards) and `--promo-edge` (`#ead9ba`) a darker, aged version
+  towards the edges, shaded in with a radial gradient. If a banner has a
+  plain margin at its foot, use that colour and there is no seam. Without them
   the strip is plain site card paper.
+- **`.promo-framed` mats the picture**: a margin of the popup's own paper
+  and a fine double line in `--promo-ring`, like the corner pill. For a
+  flyer that is busy right up to its edges, as Holiday Hours is; run to the
+  popup's edge it looked jarring. Leave the class off for a banner with its
+  own border drawn in, as the Merry Little Finds one had.
 - **No `display` on `.promo`.** A closed `<dialog>` is hidden by the
   browser's own `display: none`; setting display would show it on every
   visit. Same trap as `[hidden]`.
@@ -1903,19 +1911,19 @@ News** button and a **Close** button.
   `autofocus`: a dialog focuses its first focusable element, and a
   `tabindex="-1"` link counts, so without it the popup opened with focus on
   the picture.
-- **A pill brings it back.** Once it has been closed, a small "New · Merry
-  Little Finds" button (`[data-promo-reopen]`) sits in the bottom-right
+- **A pill brings it back.** Once it has been closed, a small "New · Holiday
+  Hours" button (`[data-promo-reopen]`) sits in the bottom-right
   corner of the home page and reopens it. **It wears the promotion's
   colours**, set by four custom properties in its `style` attribute
-  (`--promo-paper`, `--promo-ink`, `--promo-tag`, `--promo-ring`). For Merry
-  Little Finds they were sampled from the banner: light parchment `#fdf8ec` (the lightest of the banner, a shade warmer than the site's cards), title
-  red `#8e030a`, ribbon green `#17421b`, gold `#a68454`, with a thin double
-  edge like the banner's ruled border. The name is in the site's own serif
+  (`--promo-paper`, `--promo-ink`, `--promo-tag`, `--promo-ring`). They
+  carry over from Merry Little Finds, since cream `#fdf8ec`, ribbon red
+  `#8e030a`, pine green `#17421b` and gold `#a68454` suit both flyers, with
+  a thin double edge. The name is in the site's own serif
   italic and the tag in its small-caps sans, so the colours change per
   promotion but the type stays the site's. Delete the `style` attribute and
   it falls back to the site palette with the vendor cards' teal tag. It shows on later visits too, for as long as the promotion
-  runs, is hidden while the popup is open, and goes when `data-promo-until`
-  arrives. When it opened the popup, focus goes back to it on close: the
+  runs, is hidden while the popup is open, and goes the day after
+  `data-promo-until`. When it opened the popup, focus goes back to it on close: the
   dialog cannot hand focus back by itself, because the pill was hidden
   while the dialog was up. 44px tall on touch screens. Its words name the
   promotion, so change them with the dialog.
@@ -1927,8 +1935,9 @@ strip's two colours on the `<dialog>`, the link on **both** the button and
 the banner (to the promotion's own entry on Events & News by its anchor,
 never to `#upcoming`), and the pill's words and colours. To retire one early, delete
 the `<dialog>`; an expired one can also just stay, since it never opens.
-Banners are 1280px wide (sharp at the popup's 640px on a 2x screen) in
-`assets/events/`.
+Aim for a banner 1280px wide (sharp at the popup's 640px on a 2x screen) in
+`assets/events/`; the Holiday Hours flyer was supplied at 800px, which is a
+little soft on such a screen but readable.
 
 ## Facebook feed
 

@@ -1133,9 +1133,9 @@
      next one with a new name is shown once to everyone, including people
      who closed this one.
 
-     It stops opening by itself from data-promo-until, compared as a UTC
-     calendar day like the events expiry, so a December 13-24 promotion is
-     not still asking for attention on Boxing Day.
+     data-promo-until is the LAST DAY it shows, compared as a UTC calendar
+     day: the same meaning as data-until on news and the holiday hours. It
+     used to be the day it stopped, which was a day off from those.
 
      If localStorage is blocked (some private windows, strict privacy
      settings) the close cannot be remembered, and the popup opens on each
@@ -1156,7 +1156,7 @@
 
     var promoNow = new Date();
     var promoToday = Date.UTC(promoNow.getFullYear(), promoNow.getMonth(), promoNow.getDate());
-    var promoOver = promoUntil ? promoToday >= dayUTC(promoUntil) : false;
+    var promoOver = promoUntil ? promoToday > dayUTC(promoUntil) : false;
 
     /* The pill in the corner that brings it back, for someone who closed it
        and then wanted another look. Shown whenever the popup is closed while

@@ -1658,6 +1658,22 @@ main > :last-child {
 .promo-banner-link { display: block; }
 .promo-banner-link .promo-banner { transition: filter .18s; }
 .promo-banner-link:hover .promo-banner { filter: brightness(1.03) saturate(1.05); }
+
+/* .promo-framed: for a picture that is busy right up to its edges, which
+   looks jarring run to the edge of the popup. It sits on a mat of the
+   popup's own paper with a fine double line round it, like a framed print
+   and like the corner pill. Leave the class off for a banner that already
+   has a border or margin of its own drawn in. */
+/* 6px at the foot is room for the 5px of lines: the button strip below has
+   its own background and would paint over them. */
+.promo-framed .promo-banner-link { padding: clamp(.7rem, 3vw, 1.15rem) clamp(.7rem, 3vw, 1.15rem) 6px; }
+.promo-framed .promo-banner {
+  border-radius: 2px;
+  box-shadow:
+    0 0 0 1px var(--promo-ring, var(--line)),
+    0 0 0 4px var(--promo-paper),
+    0 0 0 5px color-mix(in srgb, var(--promo-ring, var(--line)) 45%, transparent);
+}
 /* The buttons sit on a continuation of the banner rather than on a blank
    strip under it: the same paper as the banner's bottom margin where the
    two meet, shading towards the banner's darker parchment at the bottom
