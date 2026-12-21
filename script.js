@@ -895,8 +895,8 @@
      data-until overrides it: the LAST DAY the entry shows, and it moves to
      the past list the day after. For news that should stay up longer (or
      shorter) than its week, or an entry with no date to work from. The
-     holiday hours post is the case: data-until="2027-01-01" keeps it up
-     through New Year's Day. It is the same attribute, with the same
+     holiday hours post is the case: data-until="2027-01-02" keeps it up
+     through the last day on its flyer. It is the same attribute, with the same
      meaning, as the holiday hours lines on the home page; it used to be
      data-expires, counted as the day it came DOWN, which was a day off from
      those lines and easy to get wrong.
@@ -934,7 +934,7 @@
      no posting date can never be kept by this.
 
      A post with data-until is never kept either. That attribute is a
-     stated last day: the holiday hours post shows through 1 January, and
+     stated last day: the holiday hours post shows through 2 January, and
      holding it as "the latest news" after that would show New Year's
      hours that have passed. Such a post simply does not count, so the
      newest post WITHOUT an end date is the one held, and it can sit beside

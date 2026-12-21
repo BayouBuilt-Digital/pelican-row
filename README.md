@@ -618,12 +618,12 @@ until a newer one is posted; then it ages out on its normal schedule.
 - Set it to `0` to turn the floor off, or raise it to keep more.
 - **A post with `data-until` is never kept.** That attribute is a stated
   last day, so the floor must not hold it past it. The holiday hours post
-  (`data-until="2027-01-01"`, so it runs through New Year's Day rather
-  than the usual week) moves to the past list on 2 January instead of
+  (`data-until="2027-01-02"`, the last day on its flyer, rather than the
+  usual week) moves to the past list on 3 January instead of
   sitting on as "the latest news" with New Year's hours that have passed.
   The newest post without an end date is the one held, so the gift cards
   post shows beside it and stays after. Checked: News on 20 and 28
-  December and 1 January is Holiday hours plus Gift cards; on 2 January,
+  December and 1-2 January is Holiday hours plus Gift cards; on 3 January,
   Gift cards only.
 
 Checked against the real script with the clock stubbed:
@@ -2169,13 +2169,18 @@ They are dated by their own dates, **not** by the December theme, because
 New Year's Day is 1 January, when the theme is already off and the line
 matters most. The one yearly line, **Christmas Day: Closed**
 (`data-until="12-25"` plus `data-season-only="christmas"`), shows 1-25
-December every year. The 2026 lines: Mon 21 and Tue 22 December
-10:00-6:00 (extra days), Christmas Eve 10:00-3:00, Christmas Day closed,
-New Year's Eve 10:00-3:00, New Year's Day closed.
+December every year. The 2026 lines: Mon-Tue 21-22 December 10:00-6:00,
+Christmas Eve 10:00-3:00, Christmas Day closed, Mon-Tue 28-29 December
+10:00-6:00, New Year's Eve 10:00-3:00, New Year's Day closed.
 
-Checked with the clock faked: all six on 20 December; each gone the day
-after its date; only New Year's Day on 1 January (theme off); the list gone
-on 2 January; next year only Christmas Day, 1-25 December.
+**Only days that differ from the usual hours are listed.** The market's
+flyer shows every day from 21 December to 2 January, but the Wednesdays and
+weekends on it are ordinary 10-6 days, and repeating them would bury the
+exceptions. A two-day line shows through its second day.
+
+Checked with the clock faked: each line gone the day after its last date;
+only New Year's Day on 1 January (theme off); the list gone on 2 January;
+next year only Christmas Day, 1-25 December.
 
 **For next year**: delete the dated lines and add the new season's. Tell
 Google Business Profile as well; Google takes holiday hours from there.

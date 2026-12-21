@@ -48,7 +48,7 @@
     if (s === "christmas") document.documentElement.setAttribute("data-season", s);
   })();
 </script>
-<link rel="stylesheet" href="styles.css?v=233">
+<link rel="stylesheet" href="styles.css?v=234">
 
 <!-- Local business structured data, so Google shows the right info -->
 <script type="application/ld+json">
@@ -379,11 +379,14 @@
                takes holiday hours from there, not from this page. -->
           <div class="hours-holiday" data-holiday-hours hidden>
             <p class="hours-holiday-title">Holiday hours</p>
+            <!-- Only the days that DIFFER from the usual hours above. The
+                 market's flyer lists every day from 21 December to
+                 2 January; the ones missing here are ordinary 10-6 days. -->
             <dl class="hours">
-              <div data-until="2026-12-21" hidden><dt>Monday, December 21</dt><dd>10:00 am &ndash; 6:00 pm</dd></div>
-              <div data-until="2026-12-22" hidden><dt>Tuesday, December 22</dt><dd>10:00 am &ndash; 6:00 pm</dd></div>
+              <div data-until="2026-12-22" hidden><dt>Mon&ndash;Tue, Dec 21&ndash;22</dt><dd>10:00 am &ndash; 6:00 pm</dd></div>
               <div data-until="2026-12-24" hidden><dt>Christmas Eve</dt><dd>10:00 am &ndash; 3:00 pm</dd></div>
               <div data-until="12-25" data-season-only="christmas" hidden><dt>Christmas Day</dt><dd>Closed</dd></div>
+              <div data-until="2026-12-29" hidden><dt>Mon&ndash;Tue, Dec 28&ndash;29</dt><dd>10:00 am &ndash; 6:00 pm</dd></div>
               <div data-until="2026-12-31" hidden><dt>New Year&rsquo;s Eve</dt><dd>10:00 am &ndash; 3:00 pm</dd></div>
               <div data-until="2027-01-01" hidden><dt>New Year&rsquo;s Day</dt><dd>Closed</dd></div>
             </dl>
@@ -574,6 +577,6 @@
   <span class="promo-reopen-name">Merry Little Finds</span>
 </button>
 
-<script src="script.js?v=233"></script>
+<script src="script.js?v=234"></script>
 </body>
 </html>

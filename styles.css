@@ -1026,6 +1026,9 @@ main > :last-child {
   border-top: 1px solid var(--line);
   max-width: 24rem;
 }
+/* Dated labels ("Mon-Tue, Dec 21-22") are longer than the usual ones, so on
+   a 360px phone they need a little of the gap back to stay on one line. */
+.hours-holiday .hours > div { gap: .75rem; }
 .hours-holiday-title {
   margin: 0 0 .4rem;
   font-family: var(--sans);
